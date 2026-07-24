@@ -52,7 +52,6 @@ interface ProductItem {
   hargaJualOnline?: number;
 }
 
-// Fungsi helper aman untuk membaca localStorage saat awal render
 const getInitialData = () => {
   if (typeof window === 'undefined') return null;
   try {
@@ -103,6 +102,9 @@ export default function FashionHPPCalculator() {
   const [daftarMenu, setDaftarMenu] = useState<ProductItem[]>(initial?.daftarMenu || []);
   const [editingId, setEditingId] = useState<number | null>(null);
 
+  // State Tab Khusus Mobile
+  const [mobileTab, setMobileTab] = useState<'input' | 'result' | 'saved'>('input');
+
   const [toast, setToast] = useState({ show: false, message: '' });
 
   const triggerToast = (message: string) => {
@@ -112,7 +114,6 @@ export default function FashionHPPCalculator() {
     }, 3000);
   };
 
-  // useEffect hanya untuk menyimpan data otomatis ke localStorage
   useEffect(() => {
     const dataToSave = {
       masterBahan,
@@ -305,6 +306,7 @@ export default function FashionHPPCalculator() {
       setNamaMenu('');
       triggerToast('Produk pakaian baru berhasil disimpan!');
     }
+    setMobileTab('saved');
   };
 
   const muatMenuUntukEdit = (m: ProductItem) => {
@@ -320,6 +322,7 @@ export default function FashionHPPCalculator() {
     if (m.targetPorsi) setTargetPorsi(m.targetPorsi);
     if (m.margin) setMargin(m.margin);
     triggerToast(`Produk "${m.nama}" dimuat untuk diedit!`);
+    setMobileTab('input');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -358,17 +361,17 @@ export default function FashionHPPCalculator() {
             </Link>
             <div>
               <h1 className="font-extrabold text-slate-900 text-sm md:text-base tracking-tight flex items-center gap-2">
-                👕 Kalkulator HPP Fashion <span className="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-100">Pro + Visual Chart</span>
+                👕 Kalkulator HPP Fashion <span className="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-blue-100">Pro + Mobile Dynamic</span>
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 hidden sm:inline">Skala:</span>
+          <div className="hidden sm:flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">Skala:</span>
             <div className="bg-slate-100 p-1 rounded-xl flex gap-1 border border-slate-200">
               {[
-                { key: 'reseller', label: 'Reseller / Dropship' },
-                { key: 'konveksi', label: 'Konveksi Produksi' },
-                { key: 'butik', label: 'Butik / Custom' },
+                { key: 'reseller', label: 'Reseller' },
+                { key: 'konveksi', label: 'Konveksi' },
+                { key: 'butik', label: 'Butik' },
               ].map((item) => (
                 <button
                   key={item.key}
@@ -383,25 +386,33 @@ export default function FashionHPPCalculator() {
         </div>
       </header>
 
+      {/* MOBILE TAB NAVIGATION BAR */}
+      <div className="lg:hidden bg-white border-b border-slate-200 sticky top-16 z-20 px-3 py-2 flex gap-2 shadow-xs">
+        <button
+          onClick={() => setMobileTab('input')}
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mobileTab === 'input' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+        >
+          <span>✏️</span> Input & Kain
+        </button>
+        <button
+          onClick={() => setMobileTab('result')}
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mobileTab === 'result' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+        >
+          <span>📊</span> Live & Simulasi
+        </button>
+        <button
+          onClick={() => setMobileTab('saved')}
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mobileTab === 'saved' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+        >
+          <span>📂</span> Koleksi ({daftarMenu.length})
+        </button>
+      </div>
+
       <div className={`fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 transition-all duration-300 transform ${toast.show ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}>
         <div className="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <p className="text-xs md:text-sm font-medium">{toast.message}</p>
         </div>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md text-white p-3.5 px-5 z-40 lg:hidden flex justify-between items-center border-t border-slate-800 shadow-2xl">
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-medium">HPP vs Jual Offline</span>
-          <div className="text-xs font-bold flex items-center gap-1.5">
-            <span className="text-red-400">{formatRp(hitungHPP.hpp)}</span>
-            <span className="text-slate-500">→</span>
-            <span className="text-blue-400 font-extrabold text-sm">{formatRp(hitungHPP.hargaJualOffline)}</span>
-          </div>
-        </div>
-        <button onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-95">
-          Ringkasan & Aksi ↓
-        </button>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-8 space-y-6 md:space-y-8">
@@ -411,7 +422,23 @@ export default function FashionHPPCalculator() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
-          <div className="lg:col-span-8 space-y-6">
+          {/* KOLOM KIRI (INPUT) */}
+          <div className={`lg:col-span-8 space-y-6 ${mobileTab !== 'input' ? 'hidden lg:block' : 'block'}`}>
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 sm:hidden flex justify-between items-center">
+              <span className="text-xs font-bold text-slate-700">Skala Usaha:</span>
+              <div className="bg-slate-100 p-1 rounded-xl flex gap-1 border border-slate-200">
+                {[
+                  { key: 'reseller', label: 'Reseller' },
+                  { key: 'konveksi', label: 'Konveksi' },
+                  { key: 'butik', label: 'Butik' },
+                ].map((item) => (
+                  <button key={item.key} onClick={() => setMode(item.key)} className={`px-2 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${mode === item.key ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500'}`}>
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all print:hidden">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
@@ -421,7 +448,7 @@ export default function FashionHPPCalculator() {
                     <p className="text-xs text-slate-500">Simpan harga kain sekali, gunakan untuk berbagai model pakaian.</p>
                   </div>
                 </div>
-                <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{masterBahan.length} Material Tersimpan</span>
+                <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{masterBahan.length} Material</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
@@ -430,7 +457,7 @@ export default function FashionHPPCalculator() {
                   <input
                     type="text"
                     placeholder="Cth: Kain Linen"
-                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none focus:border-blue-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={namaMasterBaru}
                     onChange={(e) => setNamaMasterBaru(e.target.value)}
                   />
@@ -440,7 +467,7 @@ export default function FashionHPPCalculator() {
                   <input
                     type="number"
                     placeholder="75000"
-                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none focus:border-blue-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={hargaMasterBaru}
                     onChange={(e) => setHargaMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
                   />
@@ -450,7 +477,7 @@ export default function FashionHPPCalculator() {
                   <input
                     type="number"
                     placeholder="1"
-                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none focus:border-blue-500"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={qtyMasterBaru}
                     onChange={(e) => setQtyMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
                   />
@@ -479,7 +506,7 @@ export default function FashionHPPCalculator() {
                       <span className="text-slate-400">
                         ({formatRp(m.hargaBeli)} / {m.qtyBeli} {m.satuan})
                       </span>
-                      <button onClick={() => hapusMasterBahan(m.id)} className="text-slate-400 hover:text-red-600 font-bold ml-1" title="Hapus dari Master">
+                      <button onClick={() => hapusMasterBahan(m.id)} className="text-slate-400 hover:text-red-600 font-bold ml-1">
                         ×
                       </button>
                     </div>
@@ -492,29 +519,23 @@ export default function FashionHPPCalculator() {
               <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">01</span>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komposisi Kain, Aksesoris & Risiko Kain Sisa</h2>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komposisi Kain & Risiko Kain Sisa</h2>
                 </div>
               </div>
 
-              <div className="mb-5 p-4 bg-slate-50 rounded-xl border border-slate-200/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="mb-5 p-4 bg-slate-50 rounded-xl border border-slate-200/60 flex justify-between items-center gap-3">
                 <div>
-                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Cadangan Risiko Potong / Kain Sisa (Waste)</label>
-                  <p className="text-[11px] md:text-xs text-slate-500">Antisipasi kain terbuang saat pola potong.</p>
+                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Cadangan Risiko Potong (Waste)</label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none print:border-none print:bg-transparent"
-                    value={cadanganRisiko}
-                    onChange={(e) => setCadanganRisiko(Number(e.target.value))}
-                  />
+                  <input type="number" className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-sm outline-none" value={cadanganRisiko} onChange={(e) => setCadanganRisiko(Number(e.target.value))} />
                   <span className="text-sm font-bold text-slate-700">%</span>
                 </div>
               </div>
 
               <div className="space-y-3.5">
                 {bahan.map((item) => (
-                  <div key={item.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all">
+                  <div key={item.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 transition-all">
                     <div className="md:col-span-12 print:hidden">
                       <select className="w-full p-2 border border-blue-200 bg-blue-50/50 rounded-xl text-xs text-blue-800 font-semibold outline-none cursor-pointer" onChange={(e) => pilihDariMaster(item.id, e.target.value)} defaultValue="">
                         <option value="" disabled>
@@ -529,53 +550,49 @@ export default function FashionHPPCalculator() {
                     </div>
 
                     <div className="col-span-1 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Kain / Aksesoris</label>
+                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Nama Material</label>
                       <input
                         type="text"
-                        placeholder="Cth: Kain Cotton Combed"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                        placeholder="Cth: Kain"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
                         value={item.nama}
                         onChange={(e) => updateBahan(item.id, 'nama', e.target.value)}
                       />
                     </div>
 
                     <div className="col-span-1 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Harga Beli Total (Rp)</label>
+                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Harga Beli Total (Rp)</label>
                       <input
                         type="number"
                         placeholder="45000"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
                         value={item.hargaBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'hargaBeli', Number(e.target.value))}
                       />
                     </div>
 
                     <div className="col-span-1 md:col-span-2">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Jumlah Beli</label>
+                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Jumlah Beli</label>
                       <input
                         type="number"
                         placeholder="1"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
                         value={item.qtyBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'qtyBeli', Number(e.target.value))}
                       />
                     </div>
 
                     <div className="col-span-2 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Pakai per Baju</label>
+                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Pakai per Baju</label>
                       <div className="flex gap-2">
                         <input
                           type="number"
                           placeholder="1.5"
-                          className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                          className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
                           value={item.qtyPakai || ''}
                           onChange={(e) => updateBahan(item.id, 'qtyPakai', Number(e.target.value))}
                         />
-                        <select
-                          className="p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none cursor-pointer"
-                          value={item.satuan}
-                          onChange={(e) => updateBahan(item.id, 'satuan', e.target.value)}
-                        >
+                        <select className="p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none cursor-pointer" value={item.satuan} onChange={(e) => updateBahan(item.id, 'satuan', e.target.value)}>
                           <option value="meter">m</option>
                           <option value="yard">yard</option>
                           <option value="pcs">pcs</option>
@@ -585,11 +602,7 @@ export default function FashionHPPCalculator() {
                     </div>
 
                     <div className="col-span-2 md:col-span-1 flex items-end justify-end print:hidden">
-                      <button
-                        onClick={() => removeBahan(item.id)}
-                        className="w-full md:w-auto p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all text-center text-xs font-semibold bg-white border border-slate-200 md:border-none shadow-xs"
-                        title="Hapus Komponen"
-                      >
+                      <button onClick={() => removeBahan(item.id)} className="w-full md:w-auto p-2.5 text-slate-400 hover:text-red-600 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
                         ✕ Hapus
                       </button>
                     </div>
@@ -598,9 +611,9 @@ export default function FashionHPPCalculator() {
 
                 <button
                   onClick={addBahan}
-                  className="w-full py-3.5 border-2 border-dashed border-slate-300 text-slate-600 font-semibold rounded-2xl hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50/50 transition-all text-xs md:text-sm print:hidden flex items-center justify-center gap-2"
+                  className="w-full py-3.5 border-2 border-dashed border-slate-300 text-slate-600 font-semibold rounded-2xl hover:border-blue-500 hover:text-blue-600 transition-all text-xs flex items-center justify-center gap-2"
                 >
-                  <span className="text-base font-bold">+</span> Tambah Kain / Aksesoris Lain
+                  <span className="text-base font-bold">+</span> Tambah Komponen Lain
                 </button>
               </div>
             </div>
@@ -612,32 +625,26 @@ export default function FashionHPPCalculator() {
                   <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Konveksi / Operasional Bulanan</h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
-                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
                     <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Target Produksi (Pcs / Bulan)</label>
-                    <p className="text-[11px] text-slate-500 mb-3">Estimasi total pakaian yang diproduksi per bulan.</p>
-                    <input
-                      type="number"
-                      className="w-full p-3 border border-slate-300 rounded-xl bg-white text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-semibold"
-                      value={targetPorsi || ''}
-                      onChange={(e) => setTargetPorsi(Number(e.target.value))}
-                    />
+                    <input type="number" className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none font-semibold" value={targetPorsi || ''} onChange={(e) => setTargetPorsi(Number(e.target.value))} />
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Biaya Plastik / Hangtag / Label per Pcs</label>
+                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Biaya Plastik / Hangtag per Pcs</label>
                       <input
                         type="number"
-                        className="w-full p-3 border border-slate-300 rounded-xl bg-white text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                        className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
                         value={operasional.kemasan || ''}
                         onChange={(e) => setOperasional({ ...operasional, kemasan: Number(e.target.value) })}
                       />
                     </div>
                     <div>
-                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Biaya Listrik / Potong / Sablon (Bulanan)</label>
+                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Listrik / Potong / Sablon (Bulanan)</label>
                       <input
                         type="number"
-                        className="w-full p-3 border border-slate-300 rounded-xl bg-white text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                        className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
                         value={operasional.listrik || ''}
                         onChange={(e) => setOperasional({ ...operasional, listrik: Number(e.target.value) })}
                       />
@@ -651,24 +658,24 @@ export default function FashionHPPCalculator() {
               <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all">
                 <div className="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
                   <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">03</span>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Tetap (Sewa Toko & Gaji Penjahit)</h2>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Tetap (Sewa & Gaji Penjahit)</h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Sewa Tempat / Ruko (Bulanan)</label>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Sewa Toko (Bulanan)</label>
                     <input
                       type="number"
-                      className="w-full p-3 border border-slate-300 rounded-xl bg-white text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                      className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
                       value={biayaTetap.sewa || ''}
                       onChange={(e) => setBiayaTetap({ ...biayaTetap, sewa: Number(e.target.value) })}
                     />
                   </div>
                   <div>
-                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Gaji Penjahit / Pegawai (Bulanan)</label>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Gaji Penjahit (Bulanan)</label>
                     <input
                       type="number"
-                      className="w-full p-3 border border-slate-300 rounded-xl bg-white text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
+                      className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
                       value={biayaTetap.gaji || ''}
                       onChange={(e) => setBiayaTetap({ ...biayaTetap, gaji: Number(e.target.value) })}
                     />
@@ -680,338 +687,224 @@ export default function FashionHPPCalculator() {
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all">
               <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
                 <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">04</span>
-                <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Simulasi Komisi E-Commerce / Marketplace</h2>
+                <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komisi Marketplace</h2>
               </div>
-              <p className="text-xs text-slate-500 mb-4">Pengaturan potongan komisi platform (Shopee, Tokopedia, TikTok Shop) untuk produk fashion.</p>
-
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center gap-3">
                 <div>
-                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Potongan Komisi Marketplace (%)</label>
-                  <p className="text-[11px] md:text-xs text-slate-500">Kategori fashion di marketplace umumnya berkisar 6% - 10%.</p>
+                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Potongan Komisi Platform (%)</label>
                 </div>
                 <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-slate-900 text-sm shadow-xs focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none"
-                    value={komisiOjol}
-                    onChange={(e) => setKomisiOjol(Number(e.target.value))}
-                  />
+                  <input type="number" className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-sm outline-none" value={komisiOjol} onChange={(e) => setKomisiOjol(Number(e.target.value))} />
                   <span className="text-sm font-bold text-slate-700">%</span>
                 </div>
               </div>
             </div>
-
-            {daftarMenu.length > 0 && (
-              <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 print:hidden transition-all space-y-6">
-                <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
-                  <div>
-                    <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Koleksi Pakaian Tersimpan</h2>
-                    <p className="text-xs text-slate-500">Perbandingan cepat performa harga pakaian.</p>
-                  </div>
-                  <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{daftarMenu.length} Produk Tercatat</span>
-                </div>
-
-                <div className="bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-200/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">📊 Grafik Perbandingan Profit Bersih Produk</span>
-                    <span className="text-[10px] text-slate-400">Visualisasi Profit per Pcs</span>
-                  </div>
-                  <div className="space-y-3 pt-1">
-                    {daftarMenu.map((m) => {
-                      const totalBahanMurni = m.bahan ? m.bahan.reduce((acc, item) => (item.hargaBeli > 0 && item.qtyBeli > 0 ? acc + (item.hargaBeli / item.qtyBeli) * item.qtyPakai : acc), 0) : 0;
-                      const bahanBakuCalc = totalBahanMurni * (1 + (m.cadanganRisiko ?? 3) / 100);
-                      let opsCalc = m.operasional?.kemasan || 0;
-                      if (m.mode === 'konveksi' || m.mode === 'butik') {
-                        const totalOps = (m.operasional?.listrik || 0) + (m.operasional?.transportasi || 0);
-                        opsCalc = totalOps / (m.targetPorsi || 1) + (m.operasional?.kemasan || 0);
-                      }
-                      const tetapCalc = m.mode === 'butik' ? ((m.biayaTetap?.sewa || 0) + (m.biayaTetap?.gaji || 0) + (m.biayaTetap?.penyusutan || 0)) / (m.targetPorsi || 1) : 0;
-                      const hppFinal = m.hpp && m.hpp > 0 ? m.hpp : bahanBakuCalc + opsCalc + tetapCalc;
-                      const marginFinal = m.margin ?? 60;
-                      const pVal = m.profitBersih && m.profitBersih > 0 ? m.profitBersih : hppFinal * (marginFinal / 100);
-
-                      const maxProfit = Math.max(
-                        ...daftarMenu.map((item) => {
-                          const bMurni = item.bahan ? item.bahan.reduce((acc, it) => (it.hargaBeli > 0 && it.qtyBeli > 0 ? acc + (it.hargaBeli / it.qtyBeli) * it.qtyPakai : acc), 0) : 0;
-                          const bCalc = bMurni * (1 + (item.cadanganRisiko ?? 3) / 100);
-                          let oCalc = item.operasional?.kemasan || 0;
-                          if (item.mode === 'konveksi' || item.mode === 'butik') {
-                            oCalc = ((item.operasional?.listrik || 0) + (item.operasional?.transportasi || 0)) / (item.targetPorsi || 1) + (item.operasional?.kemasan || 0);
-                          }
-                          const tCalc = item.mode === 'butik' ? ((item.biayaTetap?.sewa || 0) + (item.biayaTetap?.gaji || 0) + (item.biayaTetap?.penyusutan || 0)) / (item.targetPorsi || 1) : 0;
-                          const hppF = item.hpp && item.hpp > 0 ? item.hpp : bCalc + oCalc + tCalc;
-                          return item.profitBersih && item.profitBersih > 0 ? item.profitBersih : hppF * ((item.margin ?? 60) / 100);
-                        }),
-                        1,
-                      );
-
-                      const percentage = Math.min(Math.max((pVal / maxProfit) * 100, 6), 100);
-                      return (
-                        <div key={m.id} className="space-y-1">
-                          <div className="flex justify-between text-xs font-semibold">
-                            <span className="text-slate-800 truncate max-w-[65%]">{m.nama}</span>
-                            <span className="text-emerald-600 font-bold">{formatRp(pVal)}</span>
-                          </div>
-                          <div className="w-full bg-slate-200/80 h-3.5 rounded-full overflow-hidden flex p-0.5">
-                            <div className="bg-gradient-to-r from-blue-500 to-emerald-500 h-full rounded-full transition-all duration-500 shadow-2xs" style={{ width: `${percentage}%` }}></div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {daftarMenu.map((m) => {
-                    const totalBahanMurni = m.bahan ? m.bahan.reduce((acc, item) => (item.hargaBeli > 0 && item.qtyBeli > 0 ? acc + (item.hargaBeli / item.qtyBeli) * item.qtyPakai : acc), 0) : 0;
-                    const bahanBakuCalc = totalBahanMurni * (1 + (m.cadanganRisiko ?? 3) / 100);
-                    let opsCalc = m.operasional?.kemasan || 0;
-                    if (m.mode === 'konveksi' || m.mode === 'butik') {
-                      const totalOps = (m.operasional?.listrik || 0) + (m.operasional?.transportasi || 0);
-                      opsCalc = totalOps / (m.targetPorsi || 1) + (m.operasional?.kemasan || 0);
-                    }
-                    const tetapCalc = m.mode === 'butik' ? ((m.biayaTetap?.sewa || 0) + (m.biayaTetap?.gaji || 0) + (m.biayaTetap?.penyusutan || 0)) / (m.targetPorsi || 1) : 0;
-                    const hppFinal = m.hpp && m.hpp > 0 ? m.hpp : bahanBakuCalc + opsCalc + tetapCalc;
-                    const marginFinal = m.margin ?? 60;
-                    const profitValue = m.profitBersih && m.profitBersih > 0 ? m.profitBersih : hppFinal * (marginFinal / 100);
-                    const hargaJualFinal = m.hargaJual && m.hargaJual > 0 ? m.hargaJual : (hppFinal + profitValue) * (1 + (m.pajakResto || 0) / 100);
-                    const ojolVal = m.hargaJualOnline || hargaJualFinal / (1 - (m.komisiOjol || 8) / 100);
-
-                    return (
-                      <div key={m.id} className="bg-slate-50/80 rounded-2xl border border-slate-200/90 p-4 md:p-5 flex flex-col justify-between hover:border-blue-300 transition-all shadow-2xs">
-                        <div>
-                          <div className="flex justify-between items-start mb-3">
-                            <h3 className="font-bold text-slate-900 text-base">{m.nama}</h3>
-                            <span className="text-[11px] font-bold text-blue-700 bg-blue-100/80 px-2.5 py-0.5 rounded-lg uppercase tracking-wider">{m.mode}</span>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2 my-3.5 bg-white p-3 rounded-xl border border-slate-200/80 text-center shadow-2xs">
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">HPP Modal</span>
-                              <span className="text-xs font-bold text-slate-800">{formatRp(hppFinal)}</span>
-                            </div>
-                            <div className="border-x border-slate-100">
-                              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Margin</span>
-                              <span className="text-xs font-bold text-blue-600">{marginFinal}%</span>
-                            </div>
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">Profit</span>
-                              <span className="text-xs font-bold text-emerald-600">{formatRp(profitValue)}</span>
-                            </div>
-                          </div>
-
-                          <div className="space-y-1.5 mb-4 text-xs font-semibold bg-blue-50/60 p-3 rounded-xl border border-blue-100/80">
-                            <div className="flex justify-between text-slate-600">
-                              <span>Harga Offline / Toko:</span>
-                              <span className="font-bold text-slate-800">{formatRp(hargaJualFinal)}</span>
-                            </div>
-                            <div className="flex justify-between pt-1 border-t border-blue-100">
-                              <span className="text-blue-900 font-bold">Harga Marketplace:</span>
-                              <span className="text-blue-700 font-black">{formatRp(ojolVal)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 pt-3 border-t border-slate-200/80">
-                          <button onClick={() => muatMenuUntukEdit(m)} className="flex-1 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl transition-all text-center shadow-xs">
-                            Edit Produk
-                          </button>
-                          <button onClick={() => hapusMenuTersimpan(m.id)} className="py-2 px-4 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl transition-all">
-                            Hapus
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
-          <div className="lg:col-span-4">
-            <div className="bg-slate-900 text-white p-6 md:p-7 rounded-3xl shadow-xl sticky top-20 border border-slate-800 print:bg-white print:text-slate-900 print:border-slate-300 print:shadow-none space-y-5">
-              <div className="flex justify-between items-center pb-3 border-b border-slate-800 print:border-slate-200">
+          {/* KOLOM KANAN (LIVE CALCULATION) */}
+          <div className={`lg:col-span-4 ${mobileTab !== 'result' ? 'hidden lg:block' : 'block'}`}>
+            <div className="bg-slate-900 text-white p-6 md:p-7 rounded-3xl shadow-xl sticky top-20 border border-slate-800 print:bg-white print:text-slate-900 space-y-5">
+              <div className="flex justify-between items-center pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-200 print:text-slate-900">Live Calculation</h2>
+                  <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-200">Live Calculation</h2>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/60">Per 1 Pcs Pakaian</span>
+                <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">Per 1 Pcs</span>
               </div>
 
-              <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700/60 space-y-3 print:bg-slate-50 print:border-slate-200">
+              <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700 space-y-3">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">Rincian Modal</span>
-                <div className="flex justify-between items-center text-xs text-slate-300 print:text-slate-700">
-                  <span>
-                    Kain & Material <span className="text-slate-500">({cadanganRisiko}% waste)</span>
-                  </span>
-                  <span className="font-semibold text-white print:text-slate-900">{formatRp(hitungHPP.bahanBaku)}</span>
+                <div className="flex justify-between items-center text-xs text-slate-300">
+                  <span>Kain & Material ({cadanganRisiko}% waste)</span>
+                  <span className="font-semibold text-white">{formatRp(hitungHPP.bahanBaku)}</span>
                 </div>
                 {(mode === 'konveksi' || mode === 'butik') && (
-                  <div className="flex justify-between items-center text-xs text-slate-300 print:text-slate-700">
+                  <div className="flex justify-between items-center text-xs text-slate-300">
                     <span>Biaya Konveksi / Ops</span>
-                    <span className="font-semibold text-white print:text-slate-900">{formatRp(hitungHPP.operasional)}</span>
+                    <span className="font-semibold text-white">{formatRp(hitungHPP.operasional)}</span>
                   </div>
                 )}
                 {mode === 'butik' && (
-                  <div className="flex justify-between items-center text-xs text-slate-300 print:text-slate-700">
+                  <div className="flex justify-between items-center text-xs text-slate-300">
                     <span>Biaya Tetap / Sewa</span>
-                    <span className="font-semibold text-white print:text-slate-900">{formatRp(hitungHPP.tetap)}</span>
+                    <span className="font-semibold text-white">{formatRp(hitungHPP.tetap)}</span>
                   </div>
                 )}
-                <div className="pt-2.5 mt-1 border-t border-slate-700/80 print:border-slate-200 flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-200 print:text-slate-900">Total Modal (HPP)</span>
-                  <span className="text-base font-black text-red-400 print:text-red-600">{formatRp(hitungHPP.hpp)}</span>
+                <div className="pt-2.5 mt-1 border-t border-slate-700 flex justify-between items-center">
+                  <span className="text-xs font-bold text-slate-200">Total Modal (HPP)</span>
+                  <span className="text-base font-black text-red-400">{formatRp(hitungHPP.hpp)}</span>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <div className="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/80 print:bg-slate-100 print:border-slate-200">
+                <div className="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
                   <div className="flex justify-between items-end mb-2">
-                    <label className="text-[11px] text-slate-400 font-bold print:text-slate-700 uppercase tracking-wider">Target Margin Keuntungan</label>
-                    <span className="font-black text-xl text-blue-400 print:text-blue-600">{margin}%</span>
+                    <label className="text-[11px] text-slate-400 font-bold uppercase">Target Margin</label>
+                    <span className="font-black text-xl text-blue-400">{margin}%</span>
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="300"
-                    step="5"
-                    className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500 print:hidden"
-                    value={margin}
-                    onChange={(e) => setMargin(Number(e.target.value))}
-                  />
+                  <input type="range" min="0" max="300" step="5" className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500" value={margin} onChange={(e) => setMargin(Number(e.target.value))} />
                 </div>
-                <div className="bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-700/50 flex justify-between items-center text-xs print:bg-slate-100 print:border-slate-200">
-                  <span className="text-slate-400">Titik Impas (BEP Bulanan):</span>
-                  <span className="font-bold text-amber-400 print:text-amber-700">
-                    {hitungHPP.bepPorsi} pcs <span className="text-[10px] font-normal text-slate-500">({formatRp(hitungHPP.bepRupiah)})</span>
+                <div className="bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-700/50 flex justify-between items-center text-xs">
+                  <span className="text-slate-400">Titik Impas (BEP):</span>
+                  <span className="font-bold text-amber-400">
+                    {hitungHPP.bepPorsi} pcs ({formatRp(hitungHPP.bepRupiah)})
                   </span>
                 </div>
               </div>
 
-              <div className="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/80 space-y-2.5 print:hidden">
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">📊 Matriks Multi-Margin</span>
-                  <span className="text-[9px] bg-slate-700 text-blue-300 px-2 py-0.5 rounded font-medium">Klik baris untuk pilih</span>
-                </div>
-                <div className="space-y-1.5 text-xs">
-                  {[30, 40, 50, 60, 75, 100].map((mLevel) => {
-                    const pVal = hitungHPP.hpp * (mLevel / 100);
-                    const offlineVal = (hitungHPP.hpp + pVal) * (1 + pajakResto / 100);
-                    const onlineVal = 1 - komisiOjol / 100 > 0 ? offlineVal / (1 - komisiOjol / 100) : offlineVal;
-                    const isCurrent = margin === mLevel;
-                    return (
-                      <div
-                        key={mLevel}
-                        onClick={() => setMargin(mLevel)}
-                        className={`flex justify-between items-center p-2 rounded-xl cursor-pointer transition-all ${
-                          isCurrent ? 'bg-blue-600/40 border border-blue-400/60 text-white font-bold shadow-xs' : 'bg-slate-800/50 hover:bg-slate-800 text-slate-300 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className={`w-7 h-6 rounded-lg flex items-center justify-center text-[10px] font-extrabold ${isCurrent ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-400'}`}>{mLevel}%</span>
-                          <span className="text-[11px]">
-                            Toko: <strong className="text-white">{formatRp(offlineVal)}</strong>
-                          </span>
-                        </div>
-                        <span className="text-[11px] text-blue-300 font-medium">Online: {formatRp(onlineVal)}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="bg-slate-800/90 p-4 rounded-2xl border border-slate-700 space-y-3 print:hidden">
+              <div className="bg-slate-800/90 p-4 rounded-2xl border border-slate-700 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    Simulasi Promo & Bundling
+                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span> Simulasi Promo
                   </span>
                   <div className="flex bg-slate-700 p-0.5 rounded-lg text-[10px]">
-                    <button onClick={() => setTipeDiskon('persen')} className={`px-2 py-0.5 rounded-md font-bold transition-all ${tipeDiskon === 'persen' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}>
+                    <button onClick={() => setTipeDiskon('persen')} className={`px-2 py-0.5 rounded-md font-bold ${tipeDiskon === 'persen' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}>
                       %
                     </button>
-                    <button onClick={() => setTipeDiskon('nominal')} className={`px-2 py-0.5 rounded-md font-bold transition-all ${tipeDiskon === 'nominal' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}>
+                    <button onClick={() => setTipeDiskon('nominal')} className={`px-2 py-0.5 rounded-md font-bold ${tipeDiskon === 'nominal' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}>
                       Rp
                     </button>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs font-bold outline-none focus:border-emerald-500"
-                    value={nilaiDiskon === 0 ? '' : nilaiDiskon}
-                    onChange={(e) => setNilaiDiskon(e.target.value === '' ? 0 : Number(e.target.value))}
-                    placeholder={tipeDiskon === 'persen' ? 'Cth: Diskon 15%' : 'Cth: Potongan 10000'}
-                  />
-                  <span className="text-xs font-semibold text-slate-400 whitespace-nowrap">{tipeDiskon === 'persen' ? '% Diskon' : 'Rupiah'}</span>
-                </div>
-
-                <div className="pt-2 border-t border-slate-700/80 space-y-1.5 text-xs">
+                <input
+                  type="number"
+                  className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs font-bold outline-none"
+                  value={nilaiDiskon === 0 ? '' : nilaiDiskon}
+                  onChange={(e) => setNilaiDiskon(e.target.value === '' ? 0 : Number(e.target.value))}
+                  placeholder="Nilai diskon..."
+                />
+                <div className="pt-2 border-t border-slate-700 space-y-1.5 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Harga Promo / Bundling:</span>
+                    <span className="text-slate-400">Harga Promo:</span>
                     <strong className="text-emerald-400 text-sm">{formatRp(simulasiPromo.hargaPromo)}</strong>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Profit Sisa per Pcs:</span>
+                    <span className="text-slate-400">Profit Sisa:</span>
                     <span className={`font-bold ${simulasiPromo.isAman ? 'text-emerald-300' : 'text-red-400'}`}>
-                      {formatRp(simulasiPromo.profitPromo)} {simulasiPromo.isAman ? '✅ Aman' : '❌ Rugi!'}
+                      {formatRp(simulasiPromo.profitPromo)} {simulasiPromo.isAman ? '✅' : '❌'}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-3 pt-1">
-                <div className="bg-slate-800/90 p-4 rounded-2xl border border-slate-700 shadow-sm">
+                <div className="bg-slate-800/90 p-4 rounded-2xl border border-slate-700">
                   <div className="flex justify-between items-center text-slate-400 text-[11px] mb-1 font-medium">
-                    <span>Harga Jual Toko / Offline</span>
-                    <span className="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-500/20">Profit: {formatRp(hitungHPP.profitBersih)}</span>
+                    <span>Harga Jual Toko (Offline)</span>
+                    <span className="text-emerald-400 font-bold">Profit: {formatRp(hitungHPP.profitBersih)}</span>
                   </div>
-                  <div className="text-2xl font-black text-white tracking-tight">{formatRp(hitungHPP.hargaJualOffline)}</div>
+                  <div className="text-2xl font-black text-white">{formatRp(hitungHPP.hargaJualOffline)}</div>
                 </div>
-                <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-4 rounded-2xl shadow-md border border-blue-500/50 print:bg-blue-50 print:border-blue-200">
-                  <div className="flex justify-between items-center text-blue-100 text-[11px] font-medium print:text-blue-900 mb-1">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-4 rounded-2xl shadow-md border border-blue-500/50">
+                  <div className="flex justify-between items-center text-blue-100 text-[11px] font-medium mb-1">
                     <span>Saran Harga Marketplace ({komisiOjol}%)</span>
-                    <span className="bg-blue-900/60 px-2 py-0.5 rounded text-[10px] print:bg-blue-200 print:text-blue-900 uppercase font-bold tracking-wider">Aman Komisi</span>
                   </div>
-                  <div className="text-3xl font-black text-white tracking-tight pt-0.5 print:text-blue-700">{formatRp(hitungHPP.hargaJualOnline)}</div>
+                  <div className="text-3xl font-black text-white">{formatRp(hitungHPP.hargaJualOnline)}</div>
                 </div>
               </div>
 
               <div className="print:hidden pt-1">
-                <button
-                  onClick={cetakLaporan}
-                  className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-md active:scale-95"
-                >
+                <button onClick={cetakLaporan} className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs transition-all shadow-md">
                   Cetak / Unduh PDF Laporan
                 </button>
               </div>
 
               <div className="space-y-2 pt-3 border-t border-slate-800 print:hidden">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-300 font-bold">{editingId !== null ? 'Edit Nama Produk Baju:' : 'Simpan ke Koleksi:'}</span>
+                  <span className="text-slate-300 font-bold">{editingId !== null ? 'Edit Produk:' : 'Simpan Produk:'}</span>
                   {editingId !== null && (
-                    <button onClick={batalEdit} className="text-amber-400 font-semibold hover:underline">
-                      Batal Edit
+                    <button onClick={batalEdit} className="text-amber-400 font-semibold">
+                      Batal
                     </button>
                   )}
                 </div>
                 <input
                   type="text"
                   placeholder="Ketik nama model baju..."
-                  className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs md:text-sm outline-none focus:border-blue-500 font-medium placeholder:text-slate-500 shadow-xs"
+                  className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs outline-none"
                   value={namaMenu}
                   onChange={(e) => setNamaMenu(e.target.value)}
                 />
-                <button
-                  onClick={simpanAtauPerbaruiMenu}
-                  className={`w-full py-3 font-bold rounded-xl text-xs md:text-sm transition-all text-white shadow-sm ${editingId !== null ? 'bg-amber-600 hover:bg-amber-700' : 'bg-blue-600 hover:bg-blue-700'}`}
-                >
-                  {editingId !== null ? 'Perbarui Produk Ini' : '+ Simpan ke Koleksi'}
+                <button onClick={simpanAtauPerbaruiMenu} className={`w-full py-3 font-bold rounded-xl text-xs text-white transition-all ${editingId !== null ? 'bg-amber-600' : 'bg-blue-600'}`}>
+                  {editingId !== null ? 'Perbarui Produk' : '+ Simpan ke Koleksi'}
                 </button>
               </div>
             </div>
           </div>
+        </div>
+
+        {/* DAFTAR KOLEKSI TERSIMPAN */}
+        <div className={`space-y-6 ${mobileTab !== 'saved' ? 'hidden lg:block' : 'block'}`}>
+          {daftarMenu.length > 0 && (
+            <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 print:hidden space-y-6">
+              <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                <div>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Koleksi Pakaian Tersimpan</h2>
+                  <p className="text-xs text-slate-500">Perbandingan cepat performa harga pakaian.</p>
+                </div>
+                <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{daftarMenu.length} Produk</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {daftarMenu.map((m) => {
+                  const totalBahanMurni = m.bahan ? m.bahan.reduce((acc, item) => (item.hargaBeli > 0 && item.qtyBeli > 0 ? acc + (item.hargaBeli / item.qtyBeli) * item.qtyPakai : acc), 0) : 0;
+                  const bahanBakuCalc = totalBahanMurni * (1 + (m.cadanganRisiko ?? 3) / 100);
+                  let opsCalc = m.operasional?.kemasan || 0;
+                  if (m.mode === 'konveksi' || m.mode === 'butik') {
+                    const totalOps = (m.operasional?.listrik || 0) + (m.operasional?.transportasi || 0);
+                    opsCalc = totalOps / (m.targetPorsi || 1) + (m.operasional?.kemasan || 0);
+                  }
+                  const tetapCalc = m.mode === 'butik' ? ((m.biayaTetap?.sewa || 0) + (m.biayaTetap?.gaji || 0) + (m.biayaTetap?.penyusutan || 0)) / (m.targetPorsi || 1) : 0;
+                  const hppFinal = m.hpp && m.hpp > 0 ? m.hpp : bahanBakuCalc + opsCalc + tetapCalc;
+                  const marginFinal = m.margin ?? 60;
+                  const profitValue = m.profitBersih && m.profitBersih > 0 ? m.profitBersih : hppFinal * (marginFinal / 100);
+                  const hargaJualFinal = m.hargaJual && m.hargaJual > 0 ? m.hargaJual : (hppFinal + profitValue) * (1 + (m.pajakResto || 0) / 100);
+                  const ojolVal = m.hargaJualOnline || hargaJualFinal / (1 - (m.komisiOjol || 8) / 100);
+
+                  return (
+                    <div key={m.id} className="bg-slate-50/80 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-2xs">
+                      <div>
+                        <div className="flex justify-between items-start mb-3">
+                          <h3 className="font-bold text-slate-900 text-base">{m.nama}</h3>
+                          <span className="text-[11px] font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-lg uppercase">{m.mode}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 my-3 bg-white p-2.5 rounded-xl border border-slate-200 text-center text-xs">
+                          <div>
+                            <span className="text-[9px] text-slate-400 block">HPP</span>
+                            <strong className="text-slate-800">{formatRp(hppFinal)}</strong>
+                          </div>
+                          <div className="border-x border-slate-100">
+                            <span className="text-[9px] text-slate-400 block">Margin</span>
+                            <strong className="text-blue-600">{marginFinal}%</strong>
+                          </div>
+                          <div>
+                            <span className="text-[9px] text-slate-400 block">Profit</span>
+                            <strong className="text-emerald-600">{formatRp(profitValue)}</strong>
+                          </div>
+                        </div>
+                        <div className="space-y-1 mb-3 text-xs bg-blue-50/50 p-2.5 rounded-xl border border-blue-100">
+                          <div className="flex justify-between text-slate-600">
+                            <span>Offline:</span> <strong className="text-slate-800">{formatRp(hargaJualFinal)}</strong>
+                          </div>
+                          <div className="flex justify-between text-blue-900">
+                            <span>Marketplace:</span> <strong className="text-blue-700">{formatRp(ojolVal)}</strong>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 pt-2 border-t border-slate-200">
+                        <button onClick={() => muatMenuUntukEdit(m)} className="flex-1 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-xl">
+                          Edit
+                        </button>
+                        <button onClick={() => hapusMenuTersimpan(m.id)} className="py-1.5 px-3 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl">
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
