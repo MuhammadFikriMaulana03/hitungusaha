@@ -102,9 +102,7 @@ export default function ElektronikHPPCalculator() {
   const [daftarMenu, setDaftarMenu] = useState<ProductItem[]>(initial?.daftarMenu || []);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  // State Tab Khusus Mobile
   const [mobileTab, setMobileTab] = useState<'input' | 'result' | 'saved'>('input');
-
   const [toast, setToast] = useState({ show: false, message: '' });
 
   const triggerToast = (message: string) => {
@@ -259,11 +257,7 @@ export default function ElektronikHPPCalculator() {
     const profitPromo = hargaPromo - hitungHPP.hpp;
     const isAman = profitPromo > 0;
 
-    return {
-      hargaPromo,
-      profitPromo,
-      isAman,
-    };
+    return { hargaPromo, profitPromo, isAman };
   }, [hitungHPP.hargaJualOffline, hitungHPP.hpp, tipeDiskon, nilaiDiskon]);
 
   const simpanAtauPerbaruiMenu = () => {
@@ -361,7 +355,7 @@ export default function ElektronikHPPCalculator() {
             </Link>
             <div>
               <h1 className="font-extrabold text-slate-900 text-sm md:text-base tracking-tight flex items-center gap-2">
-                💻 Kalkulator HPP Elektronik <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200">Pro + Mobile Dynamic</span>
+                💻 Kalkulator HPP Elektronik <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200">PRO + Mobile Safe</span>
               </h1>
             </div>
           </div>
@@ -418,7 +412,6 @@ export default function ElektronikHPPCalculator() {
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-8 space-y-6 md:space-y-8">
         <div className="hidden print:block text-center pb-6 border-b border-slate-300">
           <h1 className="text-2xl font-bold text-slate-900">LAPORAN RINCIAN HPP ELEKTRONIK & GADGET</h1>
-          <p className="text-sm text-slate-600">Dibuat menggunakan Kalkulator HPP Elektronik Pro</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
@@ -453,33 +446,39 @@ export default function ElektronikHPPCalculator() {
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
                 <div className="sm:col-span-4">
-                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase">Nama Sparepart</label>
-                  <input type="text" placeholder="Cth: Baterai Tanam" className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={namaMasterBaru} onChange={(e) => setNamaMasterBaru(e.target.value)} />
+                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Sparepart</label>
+                  <input
+                    type="text"
+                    placeholder="Cth: LCD"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
+                    value={namaMasterBaru}
+                    onChange={(e) => setNamaMasterBaru(e.target.value)}
+                  />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase">Harga Beli Total (Rp)</label>
+                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Harga Beli Total (Rp)</label>
                   <input
                     type="number"
                     placeholder="90000"
-                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={hargaMasterBaru}
                     onChange={(e) => setHargaMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase">Jumlah / Isi</label>
+                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Jumlah / Isi</label>
                   <input
                     type="number"
                     placeholder="1"
-                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none"
+                    className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={qtyMasterBaru}
                     onChange={(e) => setQtyMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
                   />
                 </div>
                 <div className="sm:col-span-3 flex items-end gap-2">
                   <div className="flex-1">
-                    <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase">Satuan</label>
-                    <select className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none cursor-pointer" value={satuanMasterBaru} onChange={(e) => setSatuanMasterBaru(e.target.value)}>
+                    <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Satuan</label>
+                    <select className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none cursor-pointer" value={satuanMasterBaru} onChange={(e) => setSatuanMasterBaru(e.target.value)}>
                       <option value="pcs">pcs</option>
                       <option value="set">set</option>
                       <option value="gram">gr</option>
@@ -527,13 +526,14 @@ export default function ElektronikHPPCalculator() {
                 </div>
               </div>
 
-              <div className="space-y-3.5">
+              {/* STABLE RESPONSIVE SPAREPART CARDS */}
+              <div className="space-y-4">
                 {bahan.map((item) => (
-                  <div key={item.id} className="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 transition-all">
-                    <div className="md:col-span-12 print:hidden">
+                  <div key={item.id} className="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-3 sm:items-end">
+                    <div className="sm:col-span-12 print:hidden pb-1">
                       <select className="w-full p-2 border border-blue-200 bg-blue-50/50 rounded-xl text-xs text-blue-800 font-semibold outline-none cursor-pointer" onChange={(e) => pilihDariMaster(item.id, e.target.value)} defaultValue="">
                         <option value="" disabled>
-                          ⚡ Pilih sparepart dari Master Database (Opsional)...
+                          ⚡ Pilih dari Master Database (Opsional)...
                         </option>
                         {masterBahan.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -543,50 +543,54 @@ export default function ElektronikHPPCalculator() {
                       </select>
                     </div>
 
-                    <div className="col-span-1 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Nama Sparepart</label>
+                    <div className="sm:col-span-3">
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Sparepart</label>
                       <input
                         type="text"
                         placeholder="Cth: LCD"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.nama}
                         onChange={(e) => updateBahan(item.id, 'nama', e.target.value)}
                       />
                     </div>
 
-                    <div className="col-span-1 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Harga Beli Total (Rp)</label>
+                    <div className="sm:col-span-3">
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Harga Beli Total (Rp)</label>
                       <input
                         type="number"
                         placeholder="75000"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.hargaBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'hargaBeli', Number(e.target.value))}
                       />
                     </div>
 
-                    <div className="col-span-1 md:col-span-2">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Jumlah Beli</label>
+                    <div className="sm:col-span-2">
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Jumlah Beli</label>
                       <input
                         type="number"
                         placeholder="1"
-                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
+                        className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.qtyBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'qtyBeli', Number(e.target.value))}
                       />
                     </div>
 
-                    <div className="col-span-2 md:col-span-3">
-                      <label className="text-[11px] font-bold text-slate-600 mb-1 block uppercase">Pakai per Unit</label>
+                    <div className="sm:col-span-3">
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Pakai per Unit</label>
                       <div className="flex gap-2">
                         <input
                           type="number"
                           placeholder="1"
-                          className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none"
+                          className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                           value={item.qtyPakai || ''}
                           onChange={(e) => updateBahan(item.id, 'qtyPakai', Number(e.target.value))}
                         />
-                        <select className="p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white outline-none cursor-pointer" value={item.satuan} onChange={(e) => updateBahan(item.id, 'satuan', e.target.value)}>
+                        <select
+                          className="p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none cursor-pointer"
+                          value={item.satuan}
+                          onChange={(e) => updateBahan(item.id, 'satuan', e.target.value)}
+                        >
                           <option value="pcs">pcs</option>
                           <option value="set">set</option>
                           <option value="gram">gr</option>
@@ -595,8 +599,8 @@ export default function ElektronikHPPCalculator() {
                       </div>
                     </div>
 
-                    <div className="col-span-2 md:col-span-1 flex items-end justify-end print:hidden">
-                      <button onClick={() => removeBahan(item.id)} className="w-full md:w-auto p-2.5 text-slate-400 hover:text-red-600 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
+                    <div className="sm:col-span-1 pt-1 sm:pt-0 flex justify-end">
+                      <button onClick={() => removeBahan(item.id)} className="w-full sm:w-auto px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl transition-all text-xs font-semibold bg-white border border-slate-200" title="Hapus">
                         ✕ Hapus
                       </button>
                     </div>
@@ -697,7 +701,7 @@ export default function ElektronikHPPCalculator() {
 
           {/* KOLOM KANAN (LIVE CALCULATION) */}
           <div className={`lg:col-span-4 ${mobileTab !== 'result' ? 'hidden lg:block' : 'block'}`}>
-            <div className="bg-slate-900 text-white p-6 md:p-7 rounded-3xl shadow-xl sticky top-20 border border-slate-800 print:bg-white print:text-slate-900 space-y-5">
+            <div className="bg-slate-900 text-white p-6 md:p-7 rounded-3xl shadow-xl sticky top-20 border border-slate-800 space-y-5">
               <div className="flex justify-between items-center pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>

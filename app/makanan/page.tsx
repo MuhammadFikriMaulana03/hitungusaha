@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 
-interface MasterSparepartItem {
+interface MasterBahanItem {
   id: number;
   nama: string;
   hargaBeli: number;
@@ -11,7 +11,7 @@ interface MasterSparepartItem {
   satuan: string;
 }
 
-interface MaterialItem {
+interface BahanItem {
   id: number;
   nama: string;
   hargaBeli: number;
@@ -32,11 +32,11 @@ interface BiayaTetapType {
   penyusutan: number;
 }
 
-interface ProductItem {
+interface MenuItem {
   id: number;
   nama: string;
   mode: string;
-  bahan: MaterialItem[];
+  bahan: BahanItem[];
   operasional: OperasionalType;
   biayaTetap: BiayaTetapType;
   cadanganRisiko: number;
@@ -55,7 +55,7 @@ interface ProductItem {
 const getInitialData = () => {
   if (typeof window === 'undefined') return null;
   try {
-    const savedData = localStorage.getItem('hpp_elektronik_data_v5');
+    const savedData = localStorage.getItem('hpp_makanan_data_v5');
     if (savedData) {
       return JSON.parse(savedData);
     }
@@ -65,41 +65,41 @@ const getInitialData = () => {
   return null;
 };
 
-export default function ElektronikHPPCalculator() {
+export default function MakananHPPCalculator() {
   const initial = getInitialData();
 
-  const [mode, setMode] = useState<string>(initial?.mode || 'service');
-  const [masterBahan, setMasterBahan] = useState<MasterSparepartItem[]>(
+  const [mode, setMode] = useState<string>(initial?.mode || 'mikro');
+  const [masterBahan, setMasterBahan] = useState<MasterBahanItem[]>(
     initial?.masterBahan || [
-      { id: 1, nama: 'Modul LCD IPS Universal', hargaBeli: 120000, qtyBeli: 1, satuan: 'pcs' },
-      { id: 2, nama: 'IC Power / Regulator', hargaBeli: 35000, qtyBeli: 1, satuan: 'pcs' },
-      { id: 3, nama: 'Kabel Fleksibel / Konektor', hargaBeli: 15000, qtyBeli: 1, satuan: 'pcs' },
-      { id: 4, nama: 'Timah Solder & Flux', hargaBeli: 25000, qtyBeli: 1, satuan: 'set' },
+      { id: 1, nama: 'Tepung Terigu Segitiga', hargaBeli: 12000, qtyBeli: 1000, satuan: 'gram' },
+      { id: 2, nama: 'Gula Pasir', hargaBeli: 15000, qtyBeli: 1000, satuan: 'gram' },
+      { id: 3, nama: 'Minyak Goreng', hargaBeli: 35000, qtyBeli: 2000, satuan: 'ml' },
+      { id: 4, nama: 'Telur Ayam', hargaBeli: 28000, qtyBeli: 1000, satuan: 'gram' },
     ],
   );
 
   const [namaMasterBaru, setNamaMasterBaru] = useState('');
   const [hargaMasterBaru, setHargaMasterBaru] = useState<number | ''>('');
   const [qtyMasterBaru, setQtyMasterBaru] = useState<number | ''>('');
-  const [satuanMasterBaru, setSatuanMasterBaru] = useState('pcs');
+  const [satuanMasterBaru, setSatuanMasterBaru] = useState('gram');
 
-  const [bahan, setBahan] = useState<MaterialItem[]>(initial?.bahan || [{ id: 1, nama: 'Modul / Sparepart Utama', hargaBeli: 75000, qtyBeli: 1, qtyPakai: 1, satuan: 'pcs' }]);
+  const [bahan, setBahan] = useState<BahanItem[]>(initial?.bahan || [{ id: 1, nama: '', hargaBeli: 0, qtyBeli: 0, qtyPakai: 0, satuan: 'gram' }]);
 
-  const [operasional, setOperasional] = useState<OperasionalType>(initial?.operasional || { listrik: 400000, transportasi: 200000, kemasan: 5000 });
-  const [biayaTetap, setBiayaTetap] = useState<BiayaTetapType>(initial?.biayaTetap || { sewa: 1200000, gaji: 3500000, penyusutan: 300000 });
+  const [operasional, setOperasional] = useState<OperasionalType>(initial?.operasional || { listrik: 0, transportasi: 0, kemasan: 0 });
+  const [biayaTetap, setBiayaTetap] = useState<BiayaTetapType>(initial?.biayaTetap || { sewa: 0, gaji: 0, penyusutan: 0 });
 
-  const [cadanganRisiko, setCadanganRisiko] = useState<number>(initial?.cadanganRisiko !== undefined ? initial.cadanganRisiko : 2);
+  const [cadanganRisiko, setCadanganRisiko] = useState<number>(initial?.cadanganRisiko !== undefined ? initial.cadanganRisiko : 5);
   const [pajakResto, setPajakResto] = useState<number>(initial?.pajakResto !== undefined ? initial.pajakResto : 0);
-  const [komisiOjol, setKomisiOjol] = useState<number>(initial?.komisiOjol !== undefined ? initial.komisiOjol : 5);
+  const [komisiOjol, setKomisiOjol] = useState<number>(initial?.komisiOjol !== undefined ? initial.komisiOjol : 20);
 
   const [targetPorsi, setTargetPorsi] = useState<number>(initial?.targetPorsi || 100);
-  const [margin, setMargin] = useState<number>(initial?.margin || 40);
+  const [margin, setMargin] = useState<number>(initial?.margin || 50);
 
   const [tipeDiskon, setTipeDiskon] = useState<'persen' | 'nominal'>(initial?.tipeDiskon || 'persen');
   const [nilaiDiskon, setNilaiDiskon] = useState<number>(initial?.nilaiDiskon !== undefined ? initial.nilaiDiskon : 10);
 
   const [namaMenu, setNamaMenu] = useState('');
-  const [daftarMenu, setDaftarMenu] = useState<ProductItem[]>(initial?.daftarMenu || []);
+  const [daftarMenu, setDaftarMenu] = useState<MenuItem[]>(initial?.daftarMenu || []);
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const [mobileTab, setMobileTab] = useState<'input' | 'result' | 'saved'>('input');
@@ -128,15 +128,15 @@ export default function ElektronikHPPCalculator() {
       nilaiDiskon,
       daftarMenu,
     };
-    localStorage.setItem('hpp_elektronik_data_v5', JSON.stringify(dataToSave));
+    localStorage.setItem('hpp_makanan_data_v5', JSON.stringify(dataToSave));
   }, [masterBahan, bahan, operasional, biayaTetap, cadanganRisiko, pajakResto, komisiOjol, targetPorsi, margin, mode, tipeDiskon, nilaiDiskon, daftarMenu]);
 
   const tambahMasterBahan = () => {
     if (!namaMasterBaru.trim() || !hargaMasterBaru || !qtyMasterBaru) {
-      triggerToast('Mohon lengkapi nama, harga beli, dan jumlah sparepart!');
+      triggerToast('Mohon lengkapi nama, harga beli, dan jumlah isi master bahan!');
       return;
     }
-    const itemBaru: MasterSparepartItem = {
+    const itemBaru: MasterBahanItem = {
       id: Date.now(),
       nama: namaMasterBaru,
       hargaBeli: Number(hargaMasterBaru),
@@ -147,12 +147,12 @@ export default function ElektronikHPPCalculator() {
     setNamaMasterBaru('');
     setHargaMasterBaru('');
     setQtyMasterBaru('');
-    triggerToast(`Sparepart "${itemBaru.nama}" disimpan ke Master!`);
+    triggerToast(`Bahan "${itemBaru.nama}" berhasil disimpan ke Master!`);
   };
 
   const hapusMasterBahan = (id: number) => {
     setMasterBahan(masterBahan.filter((item) => item.id !== id));
-    triggerToast('Sparepart berhasil dihapus dari Master.');
+    triggerToast('Bahan berhasil dihapus dari Master.');
   };
 
   const pilihDariMaster = (bahanId: number, masterIdString: string) => {
@@ -174,11 +174,11 @@ export default function ElektronikHPPCalculator() {
           : b,
       ),
     );
-    triggerToast(`Memuat "${selectedMaster.nama}"!`);
+    triggerToast(`Memuat "${selectedMaster.nama}" ke resep!`);
   };
 
   const addBahan = () => {
-    setBahan([...bahan, { id: Date.now(), nama: '', hargaBeli: 0, qtyBeli: 1, qtyPakai: 1, satuan: 'pcs' }]);
+    setBahan([...bahan, { id: Date.now(), nama: '', hargaBeli: 0, qtyBeli: 0, qtyPakai: 0, satuan: 'gram' }]);
   };
 
   const removeBahan = (id: number) => {
@@ -200,23 +200,23 @@ export default function ElektronikHPPCalculator() {
 
     const totalBahanBaku = totalBahanBakuMurni * (1 + cadanganRisiko / 100);
 
-    let opsPerUnit = 0;
+    let opsPerPorsi = 0;
     let totalOpsBulanan = 0;
-    if (mode === 'service' || mode === 'toko_gadget') {
+    if (mode === 'menengah' || mode === 'resto') {
       totalOpsBulanan = Number(operasional.listrik) + Number(operasional.transportasi);
-      opsPerUnit = totalOpsBulanan / (targetPorsi || 1) + Number(operasional.kemasan);
+      opsPerPorsi = totalOpsBulanan / (targetPorsi || 1) + Number(operasional.kemasan);
     } else {
-      opsPerUnit = Number(operasional.kemasan);
+      opsPerPorsi = Number(operasional.kemasan);
     }
 
-    let tetapPerUnit = 0;
+    let tetapPerPorsi = 0;
     let totalTetapBulanan = 0;
-    if (mode === 'toko_gadget') {
+    if (mode === 'resto') {
       totalTetapBulanan = Number(biayaTetap.sewa) + Number(biayaTetap.gaji) + Number(biayaTetap.penyusutan);
-      tetapPerUnit = totalTetapBulanan / (targetPorsi || 1);
+      tetapPerPorsi = totalTetapBulanan / (targetPorsi || 1);
     }
 
-    const hpp = totalBahanBaku + opsPerUnit + tetapPerUnit;
+    const hpp = totalBahanBaku + opsPerPorsi + tetapPerPorsi;
     const profitBersih = hpp * (margin / 100);
     const hargaJualSebelumPajak = hpp + profitBersih;
     const hargaJualOffline = hargaJualSebelumPajak * (1 + pajakResto / 100);
@@ -225,20 +225,20 @@ export default function ElektronikHPPCalculator() {
     const hargaJualOnline = divisor > 0 ? hargaJualOffline / divisor : hargaJualOffline;
 
     const totalBiayaBulanan = totalTetapBulanan + totalOpsBulanan;
-    const biayaVariabelPerUnit = totalBahanBaku + Number(operasional.kemasan);
-    const marginKontribusi = hargaJualOffline - biayaVariabelPerUnit;
-    const bepUnit = marginKontribusi > 0 ? Math.ceil(totalBiayaBulanan / marginKontribusi) : 0;
-    const bepRupiah = bepUnit * hargaJualOffline;
+    const biayaVariabelPerPorsi = totalBahanBaku + Number(operasional.kemasan);
+    const marginKontribusi = hargaJualOffline - biayaVariabelPerPorsi;
+    const bepPorsi = marginKontribusi > 0 ? Math.ceil(totalBiayaBulanan / marginKontribusi) : 0;
+    const bepRupiah = bepPorsi * hargaJualOffline;
 
     return {
       bahanBaku: totalBahanBaku,
-      operasional: opsPerUnit,
-      tetap: tetapPerUnit,
+      operasional: opsPerPorsi,
+      tetap: tetapPerPorsi,
       hpp,
       hargaJualOffline,
       hargaJualOnline,
       profitBersih,
-      bepPorsi: bepUnit,
+      bepPorsi,
       bepRupiah,
     };
   }, [bahan, operasional, biayaTetap, cadanganRisiko, pajakResto, komisiOjol, targetPorsi, margin, mode]);
@@ -262,15 +262,15 @@ export default function ElektronikHPPCalculator() {
 
   const simpanAtauPerbaruiMenu = () => {
     if (!namaMenu.trim()) {
-      triggerToast('Masukkan nama produk / servis elektronik terlebih dahulu!');
+      triggerToast('Masukkan nama menu terlebih dahulu!');
       return;
     }
     if (!bahan || bahan.length === 0 || !bahan[0].nama) {
-      triggerToast('Isi minimal satu komponen sparepart beserta namanya!');
+      triggerToast('Isi minimal satu bahan baku beserta namanya!');
       return;
     }
 
-    const productData = {
+    const menuData = {
       nama: namaMenu,
       mode,
       bahan,
@@ -290,24 +290,24 @@ export default function ElektronikHPPCalculator() {
     };
 
     if (editingId !== null) {
-      setDaftarMenu(daftarMenu.map((m) => (m.id === editingId ? { ...m, ...productData } : m)));
+      setDaftarMenu(daftarMenu.map((m) => (m.id === editingId ? { ...m, ...menuData } : m)));
       setEditingId(null);
       setNamaMenu('');
-      triggerToast('Data elektronik berhasil diperbarui!');
+      triggerToast('Menu berhasil diperbarui!');
     } else {
-      const produkBaru = { id: Date.now(), ...productData };
-      setDaftarMenu([produkBaru, ...daftarMenu]);
+      const menuBaru = { id: Date.now(), ...menuData };
+      setDaftarMenu([menuBaru, ...daftarMenu]);
       setNamaMenu('');
-      triggerToast('Produk elektronik baru berhasil disimpan!');
+      triggerToast('Menu baru berhasil disimpan!');
     }
     setMobileTab('saved');
   };
 
-  const muatMenuUntukEdit = (m: ProductItem) => {
+  const muatMenuUntukEdit = (m: MenuItem) => {
     setEditingId(m.id);
     setNamaMenu(m.nama);
     setMode(m.mode);
-    setBahan(m.bahan && m.bahan.length > 0 ? m.bahan : [{ id: 1, nama: '', hargaBeli: 0, qtyBeli: 1, qtyPakai: 1, satuan: 'pcs' }]);
+    setBahan(m.bahan && m.bahan.length > 0 ? m.bahan : [{ id: 1, nama: '', hargaBeli: 0, qtyBeli: 0, qtyPakai: 0, satuan: 'gram' }]);
     if (m.operasional) setOperasional(m.operasional);
     if (m.biayaTetap) setBiayaTetap(m.biayaTetap);
     if (m.cadanganRisiko !== undefined) setCadanganRisiko(m.cadanganRisiko);
@@ -315,7 +315,7 @@ export default function ElektronikHPPCalculator() {
     if (m.komisiOjol !== undefined) setKomisiOjol(m.komisiOjol);
     if (m.targetPorsi) setTargetPorsi(m.targetPorsi);
     if (m.margin) setMargin(m.margin);
-    triggerToast(`Produk "${m.nama}" dimuat untuk diedit!`);
+    triggerToast(`Menu "${m.nama}" dimuat untuk diedit!`);
     setMobileTab('input');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -328,7 +328,7 @@ export default function ElektronikHPPCalculator() {
   const hapusMenuTersimpan = (id: number) => {
     setDaftarMenu(daftarMenu.filter((m) => m.id !== id));
     if (editingId === id) batalEdit();
-    triggerToast('Produk berhasil dihapus.');
+    triggerToast('Menu berhasil dihapus.');
   };
 
   const formatRp = (angka: number) => {
@@ -355,24 +355,20 @@ export default function ElektronikHPPCalculator() {
             </Link>
             <div>
               <h1 className="font-extrabold text-slate-900 text-sm md:text-base tracking-tight flex items-center gap-2">
-                💻 Kalkulator HPP Elektronik <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-200">PRO + Mobile Safe</span>
+                🍲 Kalkulator HPP Kuliner <span className="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-amber-200">PRO + Mobile Safe</span>
               </h1>
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-2">
             <span className="text-xs font-medium text-slate-500">Skala:</span>
             <div className="bg-slate-100 p-1 rounded-xl flex gap-1 border border-slate-200">
-              {[
-                { key: 'online_part', label: 'Online Part' },
-                { key: 'service', label: 'Servis / Rakit' },
-                { key: 'toko_gadget', label: 'Toko Offline' },
-              ].map((item) => (
+              {['mikro', 'menengah', 'resto'].map((m) => (
                 <button
-                  key={item.key}
-                  onClick={() => setMode(item.key)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${mode === item.key ? 'bg-white text-blue-600 shadow-xs border border-slate-200/60' : 'text-slate-500 hover:text-slate-800'}`}
+                  key={m}
+                  onClick={() => setMode(m)}
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${mode === m ? 'bg-white text-blue-600 shadow-xs border border-slate-200/60' : 'text-slate-500 hover:text-slate-800'}`}
                 >
-                  {item.label}
+                  {m}
                 </button>
               ))}
             </div>
@@ -386,7 +382,7 @@ export default function ElektronikHPPCalculator() {
           onClick={() => setMobileTab('input')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mobileTab === 'input' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
         >
-          <span>✏️</span> Input & Part
+          <span>✏️</span> Input & Bahan
         </button>
         <button
           onClick={() => setMobileTab('result')}
@@ -398,7 +394,7 @@ export default function ElektronikHPPCalculator() {
           onClick={() => setMobileTab('saved')}
           className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${mobileTab === 'saved' ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
         >
-          <span>📂</span> Produk ({daftarMenu.length})
+          <span>📂</span> Menu ({daftarMenu.length})
         </button>
       </div>
 
@@ -411,7 +407,7 @@ export default function ElektronikHPPCalculator() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-8 space-y-6 md:space-y-8">
         <div className="hidden print:block text-center pb-6 border-b border-slate-300">
-          <h1 className="text-2xl font-bold text-slate-900">LAPORAN RINCIAN HPP ELEKTRONIK & GADGET</h1>
+          <h1 className="text-2xl font-bold text-slate-900">LAPORAN RINCIAN HPP KULINER & MAKANAN</h1>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
@@ -420,13 +416,9 @@ export default function ElektronikHPPCalculator() {
             <div className="bg-white p-4 rounded-2xl border border-slate-200/80 sm:hidden flex justify-between items-center">
               <span className="text-xs font-bold text-slate-700">Skala Usaha:</span>
               <div className="bg-slate-100 p-1 rounded-xl flex gap-1 border border-slate-200">
-                {[
-                  { key: 'online_part', label: 'Online' },
-                  { key: 'service', label: 'Servis' },
-                  { key: 'toko_gadget', label: 'Toko' },
-                ].map((item) => (
-                  <button key={item.key} onClick={() => setMode(item.key)} className={`px-2 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${mode === item.key ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500'}`}>
-                    {item.label}
+                {['mikro', 'menengah', 'resto'].map((m) => (
+                  <button key={m} onClick={() => setMode(m)} className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${mode === m ? 'bg-white text-blue-600 shadow-xs' : 'text-slate-500'}`}>
+                    {m}
                   </button>
                 ))}
               </div>
@@ -435,21 +427,21 @@ export default function ElektronikHPPCalculator() {
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all print:hidden">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-xs flex items-center justify-center border border-emerald-100">🔌</span>
+                  <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-xs flex items-center justify-center border border-emerald-100">📦</span>
                   <div>
-                    <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Master Database Sparepart & Komponen</h2>
-                    <p className="text-xs text-slate-500">Simpan harga sparepart sekali, gunakan untuk berbagai servis.</p>
+                    <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Master Database Bahan Baku</h2>
+                    <p className="text-xs text-slate-500">Simpan harga bahan sekali, lalu pakai berulang kali.</p>
                   </div>
                 </div>
-                <span className="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs border border-emerald-200">{masterBahan.length} Part</span>
+                <span className="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs border border-emerald-100">{masterBahan.length} Bahan</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
                 <div className="sm:col-span-4">
-                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Sparepart</label>
+                  <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Bahan</label>
                   <input
                     type="text"
-                    placeholder="Cth: LCD"
+                    placeholder="Cth: Keju"
                     className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={namaMasterBaru}
                     onChange={(e) => setNamaMasterBaru(e.target.value)}
@@ -459,7 +451,7 @@ export default function ElektronikHPPCalculator() {
                   <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Harga Beli Total (Rp)</label>
                   <input
                     type="number"
-                    placeholder="90000"
+                    placeholder="25000"
                     className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={hargaMasterBaru}
                     onChange={(e) => setHargaMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
@@ -469,7 +461,7 @@ export default function ElektronikHPPCalculator() {
                   <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Jumlah / Isi</label>
                   <input
                     type="number"
-                    placeholder="1"
+                    placeholder="200"
                     className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none"
                     value={qtyMasterBaru}
                     onChange={(e) => setQtyMasterBaru(e.target.value === '' ? '' : Number(e.target.value))}
@@ -479,10 +471,9 @@ export default function ElektronikHPPCalculator() {
                   <div className="flex-1">
                     <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Satuan</label>
                     <select className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white text-slate-900 outline-none cursor-pointer" value={satuanMasterBaru} onChange={(e) => setSatuanMasterBaru(e.target.value)}>
-                      <option value="pcs">pcs</option>
-                      <option value="set">set</option>
                       <option value="gram">gr</option>
-                      <option value="meter">m</option>
+                      <option value="ml">ml</option>
+                      <option value="pcs">pcs</option>
                     </select>
                   </div>
                   <button onClick={tambahMasterBahan} className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition-all shadow-xs h-[38px]">
@@ -512,13 +503,13 @@ export default function ElektronikHPPCalculator() {
               <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">01</span>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komponen Sparepart & Risiko Retur</h2>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komposisi Bahan Baku & Food Waste</h2>
                 </div>
               </div>
 
               <div className="mb-5 p-4 bg-slate-50 rounded-xl border border-slate-200/60 flex justify-between items-center gap-3">
                 <div>
-                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Cadangan Risiko Retur / Defect</label>
+                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Cadangan Risiko / Food Waste</label>
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="number" className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-sm outline-none" value={cadanganRisiko} onChange={(e) => setCadanganRisiko(Number(e.target.value))} />
@@ -526,7 +517,7 @@ export default function ElektronikHPPCalculator() {
                 </div>
               </div>
 
-              {/* STABLE RESPONSIVE SPAREPART CARDS */}
+              {/* STABLE RESPONSIVE INGREDIENT CARDS */}
               <div className="space-y-4">
                 {bahan.map((item) => (
                   <div key={item.id} className="p-4 bg-slate-50/90 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-3 sm:items-end">
@@ -544,10 +535,10 @@ export default function ElektronikHPPCalculator() {
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Sparepart</label>
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Nama Bahan</label>
                       <input
                         type="text"
-                        placeholder="Cth: LCD"
+                        placeholder="Cth: Tepung"
                         className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.nama}
                         onChange={(e) => updateBahan(item.id, 'nama', e.target.value)}
@@ -558,7 +549,7 @@ export default function ElektronikHPPCalculator() {
                       <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Harga Beli Total (Rp)</label>
                       <input
                         type="number"
-                        placeholder="75000"
+                        placeholder="100000"
                         className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.hargaBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'hargaBeli', Number(e.target.value))}
@@ -566,10 +557,10 @@ export default function ElektronikHPPCalculator() {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Jumlah Beli</label>
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Isi Kemasan</label>
                       <input
                         type="number"
-                        placeholder="1"
+                        placeholder="1000"
                         className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                         value={item.qtyBeli || ''}
                         onChange={(e) => updateBahan(item.id, 'qtyBeli', Number(e.target.value))}
@@ -577,11 +568,11 @@ export default function ElektronikHPPCalculator() {
                     </div>
 
                     <div className="sm:col-span-3">
-                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Pakai per Unit</label>
+                      <label className="text-[10px] font-bold text-slate-600 mb-1 block uppercase tracking-wider">Dipakai per Porsi</label>
                       <div className="flex gap-2">
                         <input
                           type="number"
-                          placeholder="1"
+                          placeholder="50"
                           className="w-full p-2.5 border border-slate-300 rounded-xl text-xs md:text-sm bg-white text-slate-900 outline-none"
                           value={item.qtyPakai || ''}
                           onChange={(e) => updateBahan(item.id, 'qtyPakai', Number(e.target.value))}
@@ -591,10 +582,9 @@ export default function ElektronikHPPCalculator() {
                           value={item.satuan}
                           onChange={(e) => updateBahan(item.id, 'satuan', e.target.value)}
                         >
-                          <option value="pcs">pcs</option>
-                          <option value="set">set</option>
                           <option value="gram">gr</option>
-                          <option value="meter">m</option>
+                          <option value="ml">ml</option>
+                          <option value="pcs">pcs</option>
                         </select>
                       </div>
                     </div>
@@ -611,26 +601,26 @@ export default function ElektronikHPPCalculator() {
                   onClick={addBahan}
                   className="w-full py-3.5 border-2 border-dashed border-slate-300 text-slate-600 font-semibold rounded-2xl hover:border-blue-500 hover:text-blue-600 transition-all text-xs flex items-center justify-center gap-2"
                 >
-                  <span className="text-base font-bold">+</span> Tambah Sparepart Lain
+                  <span className="text-base font-bold">+</span> Tambah Bahan Baku Lain
                 </button>
               </div>
             </div>
 
-            {(mode === 'service' || mode === 'toko_gadget') && (
+            {(mode === 'menengah' || mode === 'resto') && (
               <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all">
                 <div className="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
                   <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">02</span>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Operasional & Testing Bulanan</h2>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Operasional Bulanan</h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Target Servis / Penjualan (Unit)</label>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Target Penjualan (Porsi / Bulan)</label>
                     <input type="number" className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none font-semibold" value={targetPorsi || ''} onChange={(e) => setTargetPorsi(Number(e.target.value))} />
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Biaya Bubble Wrap / Dus per Unit</label>
+                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Biaya Kemasan per Porsi</label>
                       <input
                         type="number"
                         className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
@@ -639,7 +629,7 @@ export default function ElektronikHPPCalculator() {
                       />
                     </div>
                     <div>
-                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Listrik / Internet / Alat (Bulanan)</label>
+                      <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Listrik / Air / Gas (Bulanan)</label>
                       <input
                         type="number"
                         className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
@@ -652,16 +642,16 @@ export default function ElektronikHPPCalculator() {
               </div>
             )}
 
-            {mode === 'toko_gadget' && (
+            {mode === 'resto' && (
               <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all">
                 <div className="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
                   <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">03</span>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Tetap (Sewa Konter & Gaji Teknisi)</h2>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Biaya Tetap & Pajak Restoran</h2>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                   <div>
-                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Sewa Konter (Bulanan)</label>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Sewa Tempat (Bulanan)</label>
                     <input
                       type="number"
                       className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
@@ -670,7 +660,7 @@ export default function ElektronikHPPCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Gaji Teknisi (Bulanan)</label>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block mb-1">Gaji Karyawan (Bulanan)</label>
                     <input
                       type="number"
                       className="w-full p-3 border border-slate-300 rounded-xl bg-white text-sm outline-none"
@@ -679,17 +669,27 @@ export default function ElektronikHPPCalculator() {
                     />
                   </div>
                 </div>
+
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center gap-3">
+                  <div>
+                    <label className="text-xs md:text-sm font-bold text-slate-900 block">Pajak Restoran / PB1</label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input type="number" className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-sm outline-none" value={pajakResto} onChange={(e) => setPajakResto(Number(e.target.value))} />
+                    <span className="text-sm font-bold text-slate-700">%</span>
+                  </div>
+                </div>
               </div>
             )}
 
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 transition-all">
               <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
                 <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-100">04</span>
-                <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komisi Marketplace</h2>
+                <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Komisi Aplikasi Online (Ojol)</h2>
               </div>
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center gap-3">
                 <div>
-                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Potongan Komisi Platform (%)</label>
+                  <label className="text-xs md:text-sm font-bold text-slate-900 block">Potongan Komisi (GoFood/Grab)</label>
                 </div>
                 <div className="flex items-center gap-2">
                   <input type="number" className="w-20 p-2 border border-slate-300 rounded-xl bg-white text-center font-bold text-sm outline-none" value={komisiOjol} onChange={(e) => setKomisiOjol(Number(e.target.value))} />
@@ -707,24 +707,24 @@ export default function ElektronikHPPCalculator() {
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-200">Live Calculation</h2>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">Per 1 Unit</span>
+                <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">Per 1 Porsi</span>
               </div>
 
               <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700 space-y-3">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">Rincian Modal</span>
                 <div className="flex justify-between items-center text-xs text-slate-300">
-                  <span>Sparepart ({cadanganRisiko}% defect)</span>
+                  <span>Bahan Baku ({cadanganRisiko}% waste)</span>
                   <span className="font-semibold text-white">{formatRp(hitungHPP.bahanBaku)}</span>
                 </div>
-                {(mode === 'service' || mode === 'toko_gadget') && (
+                {(mode === 'menengah' || mode === 'resto') && (
                   <div className="flex justify-between items-center text-xs text-slate-300">
-                    <span>Biaya Operasional / Alat</span>
+                    <span>Biaya Operasional</span>
                     <span className="font-semibold text-white">{formatRp(hitungHPP.operasional)}</span>
                   </div>
                 )}
-                {mode === 'toko_gadget' && (
+                {mode === 'resto' && (
                   <div className="flex justify-between items-center text-xs text-slate-300">
-                    <span>Biaya Tetap / Sewa</span>
+                    <span>Biaya Tetap / Overhead</span>
                     <span className="font-semibold text-white">{formatRp(hitungHPP.tetap)}</span>
                   </div>
                 )}
@@ -745,7 +745,7 @@ export default function ElektronikHPPCalculator() {
                 <div className="bg-slate-800/40 px-4 py-3 rounded-xl border border-slate-700/50 flex justify-between items-center text-xs">
                   <span className="text-slate-400">Titik Impas (BEP):</span>
                   <span className="font-bold text-amber-400">
-                    {hitungHPP.bepPorsi} unit ({formatRp(hitungHPP.bepRupiah)})
+                    {hitungHPP.bepPorsi} porsi ({formatRp(hitungHPP.bepRupiah)})
                   </span>
                 </div>
               </div>
@@ -795,7 +795,7 @@ export default function ElektronikHPPCalculator() {
                 </div>
                 <div className="bg-gradient-to-br from-blue-600 to-blue-700 p-4 rounded-2xl shadow-md border border-blue-500/50">
                   <div className="flex justify-between items-center text-blue-100 text-[11px] font-medium mb-1">
-                    <span>Saran Harga Marketplace ({komisiOjol}%)</span>
+                    <span>Saran Harga Online ({komisiOjol}%)</span>
                   </div>
                   <div className="text-3xl font-black text-white">{formatRp(hitungHPP.hargaJualOnline)}</div>
                 </div>
@@ -809,55 +809,49 @@ export default function ElektronikHPPCalculator() {
 
               <div className="space-y-2 pt-3 border-t border-slate-800 print:hidden">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-slate-300 font-bold">{editingId !== null ? 'Edit Produk:' : 'Simpan Produk:'}</span>
+                  <span className="text-slate-300 font-bold">{editingId !== null ? 'Edit Menu:' : 'Simpan Menu:'}</span>
                   {editingId !== null && (
                     <button onClick={batalEdit} className="text-amber-400 font-semibold">
                       Batal
                     </button>
                   )}
                 </div>
-                <input
-                  type="text"
-                  placeholder="Ketik nama produk / servis..."
-                  className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs outline-none"
-                  value={namaMenu}
-                  onChange={(e) => setNamaMenu(e.target.value)}
-                />
+                <input type="text" placeholder="Ketik nama menu..." className="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs outline-none" value={namaMenu} onChange={(e) => setNamaMenu(e.target.value)} />
                 <button onClick={simpanAtauPerbaruiMenu} className={`w-full py-3 font-bold rounded-xl text-xs text-white transition-all ${editingId !== null ? 'bg-amber-600' : 'bg-blue-600'}`}>
-                  {editingId !== null ? 'Perbarui Produk' : '+ Simpan ke Koleksi'}
+                  {editingId !== null ? 'Perbarui Menu' : '+ Simpan Menu Baru'}
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* DAFTAR PRODUK TERSIMPAN */}
+        {/* DAFTAR MENU TERSIMPAN */}
         <div className={`space-y-6 ${mobileTab !== 'saved' ? 'hidden lg:block' : 'block'}`}>
           {daftarMenu.length > 0 && (
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 print:hidden space-y-6">
               <div className="flex justify-between items-center pb-3 border-b border-slate-100">
                 <div>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Koleksi Elektronik & Servis Tersimpan</h2>
-                  <p className="text-xs text-slate-500">Perbandingan cepat performa harga produk elektronik.</p>
+                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Analisis & Daftar Menu Tersimpan</h2>
+                  <p className="text-xs text-slate-500">Perbandingan performa finansial antar menu.</p>
                 </div>
-                <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{daftarMenu.length} Produk</span>
+                <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{daftarMenu.length} Menu</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {daftarMenu.map((m) => {
                   const totalBahanMurni = m.bahan ? m.bahan.reduce((acc, item) => (item.hargaBeli > 0 && item.qtyBeli > 0 ? acc + (item.hargaBeli / item.qtyBeli) * item.qtyPakai : acc), 0) : 0;
-                  const bahanBakuCalc = totalBahanMurni * (1 + (m.cadanganRisiko ?? 2) / 100);
+                  const bahanBakuCalc = totalBahanMurni * (1 + (m.cadanganRisiko ?? 5) / 100);
                   let opsCalc = m.operasional?.kemasan || 0;
-                  if (m.mode === 'service' || m.mode === 'toko_gadget') {
+                  if (m.mode === 'menengah' || m.mode === 'resto') {
                     const totalOps = (m.operasional?.listrik || 0) + (m.operasional?.transportasi || 0);
                     opsCalc = totalOps / (m.targetPorsi || 1) + (m.operasional?.kemasan || 0);
                   }
-                  const tetapCalc = m.mode === 'toko_gadget' ? ((m.biayaTetap?.sewa || 0) + (m.biayaTetap?.gaji || 0) + (m.biayaTetap?.penyusutan || 0)) / (m.targetPorsi || 1) : 0;
+                  const tetapCalc = m.mode === 'resto' ? ((m.biayaTetap?.sewa || 0) + (m.biayaTetap?.gaji || 0) + (m.biayaTetap?.penyusutan || 0)) / (m.targetPorsi || 1) : 0;
                   const hppFinal = m.hpp && m.hpp > 0 ? m.hpp : bahanBakuCalc + opsCalc + tetapCalc;
-                  const marginFinal = m.margin ?? 40;
+                  const marginFinal = m.margin ?? 50;
                   const profitValue = m.profitBersih && m.profitBersih > 0 ? m.profitBersih : hppFinal * (marginFinal / 100);
                   const hargaJualFinal = m.hargaJual && m.hargaJual > 0 ? m.hargaJual : (hppFinal + profitValue) * (1 + (m.pajakResto || 0) / 100);
-                  const ojolVal = m.hargaJualOnline || hargaJualFinal / (1 - (m.komisiOjol || 5) / 100);
+                  const ojolVal = m.hargaJualOnline || hargaJualFinal / (1 - (m.komisiOjol || 20) / 100);
 
                   return (
                     <div key={m.id} className="bg-slate-50/80 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-2xs">
@@ -885,7 +879,7 @@ export default function ElektronikHPPCalculator() {
                             <span>Offline:</span> <strong className="text-slate-800">{formatRp(hargaJualFinal)}</strong>
                           </div>
                           <div className="flex justify-between text-blue-900">
-                            <span>Marketplace:</span> <strong className="text-blue-700">{formatRp(ojolVal)}</strong>
+                            <span>Online (Ojol):</span> <strong className="text-blue-700">{formatRp(ojolVal)}</strong>
                           </div>
                         </div>
                       </div>
