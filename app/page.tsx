@@ -1,63 +1,104 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+
+export default function MasterDashboard() {
+  const [isMounted, setIsMounted] = useState(false);
+  const [stats, setStats] = useState({
+    makananCount: 0,
+    fashionCount: 0,
+    elektronikCount: 0,
+  });
+
+  useEffect(() => {
+    setIsMounted(true);
+    try {
+      const mData = localStorage.getItem('hpp_makanan_data_v5');
+      const fData = localStorage.getItem('hpp_fashion_data_v5');
+      const eData = localStorage.getItem('hpp_elektronik_data_v5');
+
+      const makananParsed = mData ? JSON.parse(mData) : null;
+      const fashionParsed = fData ? JSON.parse(fData) : null;
+      const elektronikParsed = eData ? JSON.parse(eData) : null;
+
+      setStats({
+        makananCount: makananParsed?.daftarMenu?.length || 0,
+        fashionCount: fashionParsed?.daftarMenu?.length || 0,
+        elektronikCount: elektronikParsed?.daftarMenu?.length || 0,
+      });
+    } catch (e) {
+      console.error('Gagal membaca data dashboard:', e);
+    }
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-slate-100/70 font-sans text-slate-800">
+      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">🧮</div>
+            <div>
+              <h1 className="font-extrabold text-slate-900 text-sm md:text-base tracking-tight flex items-center gap-2">
+                Kalkulator Usaha Pro <span className="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-full text-xs border border-emerald-200">Dashboard Utama</span>
+              </h1>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-8">
+        <div className="bg-gradient-to-r from-slate-900 to-blue-900 text-white p-6 md:p-10 rounded-3xl shadow-xl relative overflow-hidden">
+          <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div className="relative z-10 max-w-2xl space-y-3">
+            <span className="bg-blue-500/20 text-blue-300 font-bold px-3 py-1 rounded-full text-xs border border-blue-400/30 uppercase tracking-wider inline-block">Sistem Perhitungan HPP Terpadu</span>
+            <h2 className="text-2xl md:text-3xl font-black tracking-tight">Pilih Sektor Bisnis untuk Memulai Analisis</h2>
+            <p className="text-slate-300 text-xs md:text-sm leading-relaxed">Kelola HPP, tentukan margin keuntungan optimal, simpan resep atau spesifikasi produk, dan hitung simulasi komisi marketplace/ojol secara akurat.</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Link href="/makanan" className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 hover:border-blue-400 hover:shadow-xl transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold border border-amber-100 group-hover:scale-110 transition-transform">🍲</div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-lg group-hover:text-blue-600 transition-colors">Kuliner & Makanan</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">Hitung HPP makanan/minuman, master database bahan baku, food waste, komisi ojol, dan pajak resto.</p>
+              </div>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
+              <span className="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs border border-emerald-100">{isMounted ? stats.makananCount : 0} Menu Tersimpan</span>
+              <span className="text-blue-600 font-bold text-sm group-hover:translate-x-1 transition-transform">Buka Kalkulator →</span>
+            </div>
+          </Link>
+
+          <Link href="/fashion" className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 hover:border-blue-400 hover:shadow-xl transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold border border-blue-100 group-hover:scale-110 transition-transform">👕</div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-lg group-hover:text-blue-600 transition-colors">Fashion & Pakaian</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">Kalkulasi konveksi, kain meter/yard, aksesoris, sisa bahan potong, dan komisi marketplace.</p>
+              </div>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
+              <span className="bg-blue-50 text-blue-700 font-bold px-3 py-1 rounded-full text-xs border border-blue-100">{isMounted ? stats.fashionCount : 0} Produk Tersimpan</span>
+              <span className="text-blue-600 font-bold text-sm group-hover:translate-x-1 transition-transform">Buka Kalkulator →</span>
+            </div>
+          </Link>
+
+          <Link href="/elektronik" className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 hover:border-blue-400 hover:shadow-xl transition-all group flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold border border-emerald-100 group-hover:scale-110 transition-transform">💻</div>
+              <div>
+                <h3 className="font-bold text-slate-900 text-lg group-hover:text-blue-600 transition-colors">Elektronik & Servis</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">Hitung biaya sparepart, jasa servis, risiko komponen retur/cacat, dan efisiensi operasional toko.</p>
+              </div>
+            </div>
+            <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
+              <span className="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs border border-emerald-100">{isMounted ? stats.elektronikCount : 0} Produk Tersimpan</span>
+              <span className="text-blue-600 font-bold text-sm group-hover:translate-x-1 transition-transform">Buka Kalkulator →</span>
+            </div>
+          </Link>
         </div>
       </main>
     </div>
