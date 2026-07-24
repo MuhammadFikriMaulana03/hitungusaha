@@ -32,11 +32,9 @@ export default function KalkulatorKonstruksi() {
   const [jenisPekerjaan, setJenisPekerjaan] = useState<string>(initial?.jenisPekerjaan || 'peninggian_lantai');
   const [namaProyek, setNamaProyek] = useState<string>(initial?.namaProyek || '');
 
-  // Dimensi Pekerjaan
-  const [luasArea, setLuasArea] = useState<number>(initial?.luasArea || 15); // m2
-  const [ketebalanCor, setKetebalanCor] = useState<number>(initial?.ketebalanCor || 10); // cm
+  const [luasArea, setLuasArea] = useState<number>(initial?.luasArea || 15);
+  const [ketebalanCor, setKetebalanCor] = useState<number>(initial?.ketebalanCor || 10);
 
-  // Master Harga Bahan Bangunan
   const [hargaSemen, setHargaSemen] = useState<number>(initial?.hargaSemen || 65000);
   const [hargaPasir, setHargaPasir] = useState<number>(initial?.hargaPasir || 350000);
   const [hargaSplit, setHargaSplit] = useState<number>(initial?.hargaSplit || 380000);
@@ -44,11 +42,10 @@ export default function KalkulatorKonstruksi() {
   const [hargaBesi, setHargaBesi] = useState<number>(initial?.hargaBesi || 85000);
   const [hargaKeramik, setHargaKeramik] = useState<number>(initial?.hargaKeramik || 75000);
 
-  // Upah Tukang & Cadangan
   const [sistemUpah, setSistemUpah] = useState<string>(initial?.sistemUpah || 'borongan_m2');
   const [tarifTukang, setTarifTukang] = useState<number>(initial?.tarifTukang || 150000);
   const [jumlahHariTukang, setJumlahHariTukang] = useState<number>(initial?.jumlahHariTukang || 7);
-  const [cadanganTakTerduga, setCadanganTakTerduga] = useState<number>(initial?.cadanganTakTerduga !== undefined ? initial.cadanganTakTerduga : 5); // %
+  const [cadanganTakTerduga, setCadanganTakTerduga] = useState<number>(initial?.cadanganTakTerduga !== undefined ? initial.cadanganTakTerduga : 5);
 
   const [daftarProyek, setDaftarProyek] = useState<ProyekBangunanItem[]>(initial?.daftarProyek || []);
   const [mobileTab, setMobileTab] = useState<'input' | 'result' | 'saved'>('input');
@@ -148,6 +145,28 @@ export default function KalkulatorKonstruksi() {
     };
   }, [jenisPekerjaan, luasArea, ketebalanCor, hargaSemen, hargaPasir, hargaSplit, hargaHebel, hargaBesi, hargaKeramik, sistemUpah, tarifTukang, jumlahHariTukang, cadanganTakTerduga]);
 
+  const kirimKeWhatsApp = () => {
+    const rincianText = hasilHitung.rincianMaterial.map((m) => `- ${m.nama}: ${m.qty} ${m.satuan} (${formatRp(m.totalHarga)})`).join('\n');
+
+    const pesan = `*RAB PROYEK: ${namaProyek || 'Renovasi / Bangun Rumah'}*
+----------------------------------
+🔹 Jenis Pekerjaan: ${jenisPekerjaan.replace('_', ' ')}
+🔹 Luas Area: ${luasArea} m²${jenisPekerjaan === 'peninggian_lantai' ? ` (Tebal: ${ketebalanCor} cm)` : ''}
+
+📦 *Rincian Material:*
+${rincianText}
+
+👷‍♂️ *Biaya Pekerja & Lainnya:*
+- Upah Tukang: ${formatRp(hasilHitung.totalUpahTukang)}
+- Cadangan Tak Terduga (${cadanganTakTerduga}%): ${formatRp(hasilHitung.nilaiCadangan)}
+
+💰 *TOTAL ESTIMASI BIAYA (RAB): ${formatRp(hasilHitung.totalAnggaran)}*
+(Estimasi per m²: ${formatRp(hasilHitung.biayaPerMeter)} / m²)`;
+
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(pesan)}`;
+    window.open(url, '_blank');
+  };
+
   const simpanProyek = () => {
     if (!namaProyek.trim()) {
       triggerToast('Masukkan nama proyek atau ruangan terlebih dahulu!');
@@ -226,7 +245,6 @@ export default function KalkulatorKonstruksi() {
         </button>
       </div>
 
-      {/* TOAST NOTIFICATION */}
       <div className={`fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 transition-all duration-300 transform ${toast.show ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}>
         <div className="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3">
           <span className="w-2.5 h-2.5 rounded-full bg-orange-400 animate-pulse"></span>
@@ -236,9 +254,7 @@ export default function KalkulatorKonstruksi() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-8 space-y-6 md:space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
-          {/* KOLOM KIRI (INPUT UKURAN & HARGA MATERIAL) */}
           <div className={`lg:col-span-8 space-y-6 ${mobileTab !== 'input' ? 'hidden lg:block' : 'block'}`}>
-            {/* PILIH JENIS PEKERJAAN */}
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80">
               <h2 className="text-base md:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
                 <span>🏗️</span> Pilih Jenis Pekerjaan / Renovasi
@@ -262,12 +278,10 @@ export default function KalkulatorKonstruksi() {
               </div>
             </div>
 
-            {/* INPUT DIMENSI & VOLUME */}
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
               <h2 className="text-base md:text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
                 <span>📏</span> Ukuran & Dimensi Ruangan
               </h2>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">Luas Area Pengerjaan (m²)</label>
@@ -276,11 +290,9 @@ export default function KalkulatorKonstruksi() {
                     className="w-full p-3 border border-slate-300 rounded-xl text-sm bg-white outline-none font-semibold focus:border-orange-500"
                     value={luasArea || ''}
                     onChange={(e) => setLuasArea(Number(e.target.value))}
-                    placeholder="Cth: 15 (untuk 3x5 meter)"
+                    placeholder="Cth: 15"
                   />
-                  <span className="text-[10px] text-slate-400 mt-1 block">Hitung dari Panjang × Lebar ruangan.</span>
                 </div>
-
                 {jenisPekerjaan === 'peninggian_lantai' && (
                   <div>
                     <label className="text-xs font-bold text-slate-700 block mb-1">Ketebalan Cor / Peninggian (cm)</label>
@@ -291,36 +303,33 @@ export default function KalkulatorKonstruksi() {
                       onChange={(e) => setKetebalanCor(Number(e.target.value))}
                       placeholder="Cth: 10 cm"
                     />
-                    <span className="text-[10px] text-slate-400 mt-1 block">Tinggi kenaikan lantai yang diinginkan.</span>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* HARGA MATERIAL SATUAN */}
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
               <h2 className="text-base md:text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
                 <span>💰</span> Sesuaikan Harga Toko Bangunan Terdekat
               </h2>
-
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Semen / Sak (50kg)</label>
                   <input type="number" className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={hargaSemen} onChange={(e) => setHargaSemen(Number(e.target.value))} />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Pasir / m³ (Kubik)</label>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Pasir / m³</label>
                   <input type="number" className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={hargaPasir} onChange={(e) => setHargaPasir(Number(e.target.value))} />
                 </div>
                 {jenisPekerjaan === 'peninggian_lantai' && (
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Split / Kerikil / m³</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Split / m³</label>
                     <input type="number" className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={hargaSplit} onChange={(e) => setHargaSplit(Number(e.target.value))} />
                   </div>
                 )}
                 {jenisPekerjaan === 'pasang_dinding' && (
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Hebel / m² Pasang</label>
+                    <label className="text-[11px] font-bold text-slate-600 block mb-1">Harga Hebel / m²</label>
                     <input type="number" className="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={hargaHebel} onChange={(e) => setHargaHebel(Number(e.target.value))} />
                   </div>
                 )}
@@ -333,12 +342,10 @@ export default function KalkulatorKonstruksi() {
               </div>
             </div>
 
-            {/* BIAYA UPAH TUKANG & CADANGAN */}
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 space-y-4">
               <h2 className="text-base md:text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
                 <span>👷‍♂️</span> Estimasi Upah Tukang & Cadangan
               </h2>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">Sistem Pembayaran Upah</label>
@@ -347,7 +354,6 @@ export default function KalkulatorKonstruksi() {
                     <option value="harian">Harian Tukang (Estimasi Waktu)</option>
                   </select>
                 </div>
-
                 {sistemUpah === 'borongan_m2' ? (
                   <div>
                     <label className="text-xs font-bold text-slate-700 block mb-1">Tarif Borongan per m² (Rp)</label>
@@ -360,13 +366,12 @@ export default function KalkulatorKonstruksi() {
                       <input type="number" className="w-full p-3 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={tarifTukang} onChange={(e) => setTarifTukang(Number(e.target.value))} />
                     </div>
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1">Estimasi Hari Kerja</label>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Estimasi Hari</label>
                       <input type="number" className="w-full p-3 border border-slate-300 rounded-xl text-xs bg-white outline-none" value={jumlahHariTukang} onChange={(e) => setJumlahHariTukang(Number(e.target.value))} />
                     </div>
                   </div>
                 )}
               </div>
-
               <div className="pt-2">
                 <label className="text-xs font-bold text-slate-700 block mb-1">Cadangan Biaya Tak Terduga / Susut (%)</label>
                 <input type="number" className="w-32 p-2.5 border border-slate-300 rounded-xl text-xs bg-white outline-none font-bold" value={cadanganTakTerduga} onChange={(e) => setCadanganTakTerduga(Number(e.target.value))} />
@@ -374,7 +379,6 @@ export default function KalkulatorKonstruksi() {
             </div>
           </div>
 
-          {/* KOLOM KANAN (HASIL & RAB LIVE CALCULATION) */}
           <div className={`lg:col-span-4 ${mobileTab !== 'result' ? 'hidden lg:block' : 'block'}`}>
             <div className="bg-slate-900 text-white p-6 md:p-7 rounded-3xl shadow-xl sticky top-20 border border-slate-800 space-y-5">
               <div className="flex justify-between items-center pb-3 border-b border-slate-800">
@@ -382,15 +386,11 @@ export default function KalkulatorKonstruksi() {
                   <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-200">RAB Konstruksi</h2>
                 </div>
-                <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">
-                  {luasArea} m² {jenisPekerjaan.replace('_', ' ')}
-                </span>
+                <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg">{luasArea} m²</span>
               </div>
 
-              {/* RINCIAN MATERIAL */}
               <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700 space-y-3">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">Kebutuhan Material Pokok</span>
-
                 {hasilHitung.rincianMaterial.map((mat, idx) => (
                   <div key={idx} className="flex justify-between items-center text-xs text-slate-300 pb-1.5 border-b border-slate-700/50">
                     <div>
@@ -402,26 +402,23 @@ export default function KalkulatorKonstruksi() {
                     <span className="font-bold text-white">{formatRp(mat.totalHarga)}</span>
                   </div>
                 ))}
-
                 <div className="pt-2 flex justify-between items-center text-xs font-bold text-slate-200">
                   <span>Subtotal Material</span>
                   <span className="text-orange-400">{formatRp(hasilHitung.totalBiayaMaterial)}</span>
                 </div>
               </div>
 
-              {/* BIAYA UPAH & CADANGAN */}
               <div className="bg-slate-800/60 p-4 rounded-2xl border border-slate-700 space-y-2.5 text-xs">
                 <div className="flex justify-between items-center text-slate-300">
-                  <span>Estimasi Upah Pekerja</span>
+                  <span>Upah Pekerja</span>
                   <strong className="text-white">{formatRp(hasilHitung.totalUpahTukang)}</strong>
                 </div>
                 <div className="flex justify-between items-center text-slate-300">
-                  <span>Cadangan Tak Terduga ({cadanganTakTerduga}%)</span>
+                  <span>Cadangan ({cadanganTakTerduga}%)</span>
                   <strong className="text-white">{formatRp(hasilHitung.nilaiCadangan)}</strong>
                 </div>
               </div>
 
-              {/* TOTAL ANGGARAN UTAMA */}
               <div className="bg-gradient-to-br from-orange-600 to-amber-600 p-4 rounded-2xl shadow-md border border-orange-500/50 space-y-1">
                 <div className="flex justify-between items-center text-orange-100 text-[11px] font-medium">
                   <span>Total Estimasi Biaya (RAB)</span>
@@ -434,9 +431,14 @@ export default function KalkulatorKonstruksi() {
                 </div>
               </div>
 
-              {/* SIMPAN PROYEK */}
+              <div>
+                <button onClick={kirimKeWhatsApp} className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-2xl text-xs text-white transition-all shadow-md flex items-center justify-center gap-2">
+                  <span>💬</span> Kirim RAB ke WhatsApp
+                </button>
+              </div>
+
               <div className="space-y-2 pt-2 border-t border-slate-800">
-                <label className="text-xs text-slate-300 font-bold block">Simpan Rencana Anggaran Proyek:</label>
+                <label className="text-xs text-slate-300 font-bold block">Simpan Rencana Anggaran:</label>
                 <input
                   type="text"
                   placeholder="Cth: Renovasi Lantai Dapur..."
@@ -444,7 +446,7 @@ export default function KalkulatorKonstruksi() {
                   value={namaProyek}
                   onChange={(e) => setNamaProyek(e.target.value)}
                 />
-                <button onClick={simpanProyek} className="w-full py-3 bg-orange-600 hover:bg-orange-700 font-bold rounded-xl text-xs text-white transition-all shadow-md active:scale-95">
+                <button onClick={simpanProyek} className="w-full py-3 bg-orange-600 hover:bg-orange-700 font-bold rounded-xl text-xs text-white transition-all shadow-md">
                   + Simpan Proyek Konstruksi
                 </button>
               </div>
@@ -452,18 +454,13 @@ export default function KalkulatorKonstruksi() {
           </div>
         </div>
 
-        {/* DAFTAR PROYEK TERSIMPAN */}
         <div className={`space-y-6 ${mobileTab !== 'saved' ? 'hidden lg:block' : 'block'}`}>
           {daftarProyek.length > 0 && (
             <div className="bg-white p-5 md:p-7 rounded-2xl shadow-xs border border-slate-200/80 space-y-6">
               <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-                <div>
-                  <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Arsip Proyek & Rencana Anggaran</h2>
-                  <p className="text-xs text-slate-500">Daftar perhitungan anggaran bangunan yang pernah disimpan.</p>
-                </div>
+                <h2 className="text-base md:text-lg font-bold text-slate-900 tracking-tight">Arsip Proyek & Rencana Anggaran</h2>
                 <span className="bg-orange-50 text-orange-700 font-bold px-3 py-1 rounded-full text-xs border border-orange-100">{daftarProyek.length} Proyek</span>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {daftarProyek.map((p) => (
                   <div key={p.id} className="bg-slate-50/80 rounded-2xl border border-slate-200 p-4 flex flex-col justify-between shadow-2xs">
@@ -474,7 +471,7 @@ export default function KalkulatorKonstruksi() {
                       </div>
                       <div className="grid grid-cols-3 gap-2 my-3 bg-white p-2 rounded-xl border border-slate-200 text-center text-xs">
                         <div>
-                          <span className="text-[9px] text-slate-400 block">Luas Area</span>
+                          <span className="text-[9px] text-slate-400 block">Luas</span>
                           <strong className="text-slate-800">{p.luasArea} m²</strong>
                         </div>
                         <div className="border-x border-slate-100">
@@ -482,20 +479,18 @@ export default function KalkulatorKonstruksi() {
                           <strong className="text-orange-600">{formatRp(p.totalBiayaMaterial)}</strong>
                         </div>
                         <div>
-                          <span className="text-[9px] text-slate-400 block">Upah Tukang</span>
+                          <span className="text-[9px] text-slate-400 block">Upah</span>
                           <strong className="text-slate-700">{formatRp(p.upahTukang)}</strong>
                         </div>
                       </div>
-                      <div className="space-y-1 mb-3 text-xs bg-orange-50/50 p-2.5 rounded-xl border border-orange-100">
-                        <div className="flex justify-between text-slate-900 font-bold">
-                          <span>Total Anggaran RAB:</span>
-                          <span className="text-orange-600">{formatRp(p.totalAnggaran)}</span>
-                        </div>
+                      <div className="text-xs bg-orange-50/50 p-2.5 rounded-xl border border-orange-100 flex justify-between font-bold text-slate-900">
+                        <span>Total RAB:</span>
+                        <span className="text-orange-600">{formatRp(p.totalAnggaran)}</span>
                       </div>
                     </div>
-                    <div className="flex justify-end pt-2 border-t border-slate-200">
-                      <button onClick={() => hapusProyek(p.id)} className="py-1 px-3 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl transition-all">
-                        Hapus Proyek
+                    <div className="flex justify-end pt-2 border-t border-slate-200 mt-3">
+                      <button onClick={() => hapusProyek(p.id)} className="py-1 px-3 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-xl">
+                        Hapus
                       </button>
                     </div>
                   </div>
